@@ -38,7 +38,7 @@ class InformationCollectionCollector extends DataCollector
 
     public function collect(Request $request, Response $response, ?Throwable $exception = null): void
     {
-        if ($request->get(InformationCollectionType::FORM_BLOCK_PREFIX) !== null) {
+        if ($this->requestValue($request, InformationCollectionType::FORM_BLOCK_PREFIX) !== null) {
             $this->mapCollectedData($request);
 
             return;
@@ -96,7 +96,7 @@ class InformationCollectionCollector extends DataCollector
     {
         $mapped = [];
 
-        $data = $request->get('information_collection');
+        $data = $this->requestValue($request, 'information_collection');
 
         $contentId = $data['content_id'];
         $contentTypeId = (int) $data['content_type_id'];
@@ -134,5 +134,17 @@ class InformationCollectionCollector extends DataCollector
         $mapped['count'] = count($mapped['collections']);
 
         $this->data = $mapped;
+    }
+
+    /**
+     * What Request::get() returned before Symfony 8 removed it: the route attribute, else the query
+     * string value, else the POST value.
+     */
+    private function requestValue(Request $request, string $key): mixed
+    {
+        return $request->attributes->all()[$key]
+            ?? $request->query->all()[$key]
+            ?? $request->request->all()[$key]
+            ?? null;
     }
 }
