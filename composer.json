@@ -25,7 +25,7 @@
     "require": {
         "php": ">=8.4",
         "ext-pdo": "*",
-        "doctrine/orm": "^2.20",
+        "doctrine/orm": "^3.7",
         "ibexa/admin-ui": "~6.0.x-dev",
         "ibexa/content-forms": "~6.0.x-dev",
         "ibexa/core": "~6.0.x-dev",
@@ -58,6 +58,11 @@
         "allow-plugins": false
     },
     "replace": {
-        "netgen/information-collection-bundle": "*"
+        "netgen/information-collection-bundle": "self.version"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-ibexa6": "5.0.x-dev"
+        }
     }
 }
