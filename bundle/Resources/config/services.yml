@@ -7,14 +7,14 @@ services:
         arguments:
             - '@netgen_information_collection.anonymizer_facade.service'
         tags:
-            - { name: console.command }
+            - { name: console.command, command: 'nginfocollector:anonymize', description: 'Anonymizes collected data in collected info tables.' }
 
     netgen_information_collection.command.delete:
         class: Netgen\Bundle\InformationCollectionBundle\Command\DeleteOldCollectedInfoCommand
         arguments:
             - '@netgen_information_collection.api.service'
         tags:
-            - { name: console.command }
+            - { name: console.command, command: 'nginfocollector:delete', description: 'Deletes collected data that is older than specified period.' }
 
     netgen_information_collection.value_resolver.collection:
         class: Netgen\Bundle\InformationCollectionBundle\ValueResolver\CollectionValueResolver
