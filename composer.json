@@ -34,7 +34,7 @@
         "doctrine/doctrine-migrations-bundle": "^3.7 || ^4.0",
         "phpoffice/phpspreadsheet": ">=5.3",
         "symfony/polyfill-php84": "^1.33",
-        "se7enxweb/synergy": "~8.2.4"
+        "se7enxweb/synergy": "~8.2.5"
     },
     "require-dev": {
         "netgen/coding-standard": "^1.0"
