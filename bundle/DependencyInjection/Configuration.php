@@ -188,7 +188,6 @@ class Configuration extends SiteAccessConfiguration
                                 ->arrayNode(ConfigurationConstants::ATTACHMENTS)
                                     ->children()
                                         ->scalarNode('enabled')
-                                            ->isRequired()
                                             ->defaultValue(true)
                                         ->end()
                                         ->arrayNode(ConfigurationConstants::CONTENT_TYPES)
