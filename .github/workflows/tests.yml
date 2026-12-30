@@ -114,6 +114,18 @@ jobs:
         run: php package/tests/Pages/check_pages.php http://127.0.0.1:8080 http://127.0.0.1:8025
         env:
           ADMIN_PASSWORD: publish
+      # Templates are strict only in debug mode
+      - name: The same in debug mode
+        if: matrix.db == 'sqlite'
+        working-directory: starter
+        run: |
+          echo 'APP_DEBUG=1' >> .env.local
+          php bin/console cache:clear
+          php -S 127.0.0.1:8081 -t public public/index.php > "$RUNNER_TEMP/server-debug.log" 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:8081/ && break; sleep 2; done
+          php ../package/tests/Pages/check_pages.php http://127.0.0.1:8081 http://127.0.0.1:8025
+        env:
+          ADMIN_PASSWORD: publish
       - name: Errors
         if: failure()
         run: |

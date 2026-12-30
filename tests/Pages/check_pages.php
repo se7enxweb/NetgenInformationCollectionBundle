@@ -171,7 +171,23 @@ check('The tree lists the form', $status === 200 && str_contains($html, 'collect
 [$status, $ids] = $listCollections();
 check('The list has both collections', $status === 200 && count($ids) === 2, 'HTTP ' . $status . ', ' . count($ids) . ' collections');
 
+// The path above the pages: a link to the overview, the form, the collection
+$readPath = static function (string $page) use ($collected): array {
+    [$status, $html] = request('admin', $collected . $page);
+    $path = '//p[@class="path"]';
+
+    return [$status, find($html, $path . '/a[contains(@href, "/overview")]')->length, find($html, $path . '/a[contains(@href, "/collection-list/' . FORM_CONTENT . '")]')->length, trim((string) find($html, $path . '/span[@class="path"]')->item(0)?->textContent)];
+};
+$title = trim((string) find(request('admin', $collected . '/collection-list/' . FORM_CONTENT)[1], '//h1/a')->item(0)?->textContent);
+
 [$first, $second] = $ids + ['0', '0'];
+$path = $readPath('/collection-list/' . FORM_CONTENT);
+check('The path of the list names the form', $title !== '' && $path === [200, 1, 0, $title], json_encode($path));
+$path = $readPath('/view/' . $first);
+check('The path of a collection links the form', $path === [200, 1, 1, $first], json_encode($path));
+$path = $readPath('/overview?contentId=' . FORM_CONTENT);
+check('The path of the overview has no link', $path[0] === 200 && $path[1] === 0 && $path[2] === 0, json_encode($path));
+
 [$status, $html] = request('admin', $collected . '/view/' . $first);
 check('A collection shows what was sent', $status === 200 && str_contains($html, 'Ada') && str_contains($html, 'First message'), 'HTTP ' . $status);
 [$status, $html] = request('admin', $collected . '/collection-list-search/' . FORM_CONTENT . '?searchText=SECOND');
