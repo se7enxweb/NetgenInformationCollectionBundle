@@ -37,3 +37,9 @@ License, docs and installation instructions
 [Documentation](https://docs.netgen.io/projects/info-collection/en/latest/#)
 
 [Changelog](https://docs.netgen.io/projects/info-collection/en/latest/#)
+
+## Copyright
+
+Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved.
+
+The copyright notices of the original authors stay valid.
