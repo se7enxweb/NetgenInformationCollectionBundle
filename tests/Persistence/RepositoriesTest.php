@@ -7,6 +7,7 @@ namespace Netgen\InformationCollection\Tests\Persistence;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\Driver\SimplifiedXmlDriver;
 use Doctrine\ORM\ORMSetup;
@@ -25,8 +26,13 @@ use PHPUnit\Framework\TestCase;
 
 use function array_column;
 use function array_map;
+use function getenv;
+use function ksort;
 use function sort;
 
+/**
+ * Runs on SQLite, or on the database at DATABASE_URL, whose tables of these names it replaces.
+ */
 class RepositoriesTest extends TestCase
 {
     protected Connection $connection;
@@ -44,7 +50,14 @@ class RepositoriesTest extends TestCase
         $configuration->setMetadataDriverImpl(new SimplifiedXmlDriver(
             [__DIR__ . '/../../lib/Doctrine/mappings' => 'Netgen\InformationCollection\Doctrine\Entity'],
         ));
-        $this->connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $url = (string) getenv('DATABASE_URL');
+        $this->connection = DriverManager::getConnection($url === '' ? ['driver' => 'pdo_sqlite', 'memory' => true] : (new DsnParser([
+            'mysql' => 'pdo_mysql',
+            'postgresql' => 'pdo_pgsql',
+        ]))->parse($url));
+        foreach (['ezinfocollection', 'ezinfocollection_attribute', 'ibexa_content', 'ibexa_content_type', 'ibexa_content_tree'] as $table) {
+            $this->connection->executeStatement('DROP TABLE IF EXISTS ' . $table);
+        }
         $entityManager = new EntityManager($this->connection, $configuration);
         (new SchemaTool($entityManager))->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
 
@@ -154,10 +167,13 @@ class RepositoriesTest extends TestCase
             $this->createAttribute($attribute->getId(), new AttributeValue(0, 0.0, 'XXXXXX')),
         );
 
-        self::assertSame(['XXXXXX', 'stays'], array_map(
-            static fn (EzInfoCollectionAttribute $attribute): string => $attribute->getDataText(),
-            $this->attributes->findByCollectionId($collection->getId()),
-        ));
+        $texts = [];
+        foreach ($this->attributes->findByCollectionId($collection->getId()) as $loaded) {
+            $texts[$loaded->getContentClassAttributeId()] = $loaded->getDataText();
+        }
+        // The databases give a changed row at different places
+        ksort($texts);
+        self::assertSame([7 => 'XXXXXX', 8 => 'stays'], $texts);
 
         $this->expectException(\InvalidArgumentException::class);
         $this->attributes->updateByCollectionId(
