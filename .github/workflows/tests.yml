@@ -49,7 +49,12 @@ jobs:
           docker run -d --name db ${{ matrix.options }} ${{ matrix.image }}
           for i in $(seq 1 60); do docker exec db ${{ matrix.ready }} >/dev/null 2>&1 && exit 0; sleep 2; done
           docker logs db; exit 1
-      - run: composer update --prefer-dist --no-scripts
+      - name: Install the packages
+        run: |
+          # Some packages of this line require development versions of others
+          composer config minimum-stability dev
+          composer config prefer-stable true
+          composer update --prefer-dist --no-scripts
       - run: vendor/bin/phpunit --colors=always
         env:
           DATABASE_URL: ${{ matrix.url }}
@@ -96,6 +101,8 @@ jobs:
         run: |
           echo 'DATABASE_URL="${{ matrix.url }}"' >> .env.local
           php bin/install-legacy-links
+          # A link of the starter, whose target is made with the first file
+          mkdir -p "$(readlink -m public/var/site/storage)"
           php bin/console exponential:install exponential-media --no-interaction
       - name: Start the web server
         working-directory: starter
