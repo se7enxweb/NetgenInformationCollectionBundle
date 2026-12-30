@@ -38,6 +38,8 @@ jobs:
           test -d "$installed"
           diff -rq --exclude=.git package "$installed" || true
           rsync -a --delete --exclude=.git package/ "$installed/"
+      - name: The package reads the request without deprecated calls
+        run: php package/tests/Pages/check_request_values.php starter/vendor/autoload.php
       - name: Start the mail catcher
         run: |
           docker run -d --name mail -p 1025:1025 -p 8025:8025 axllent/mailpit
