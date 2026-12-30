@@ -1,0 +1,59 @@
+name: Tests
+
+on:
+  push:
+    branches: ['4.x']
+  pull_request: ~
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.head.sha || github.sha }}
+
+jobs:
+  pages:
+    # The starter as a user gets it, with this version of the package in it
+    name: Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: package
+      - uses: actions/checkout@v6
+        with:
+          repository: se7enxweb/exponential-platform-nexus-starter
+          ref: 1.x
+          path: starter
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: gd, curl, intl, xsl, xml, mbstring, ctype, iconv, zip, pdo_sqlite, sqlite3
+          ini-values: memory_limit=-1, date.timezone=UTC
+          coverage: none
+      - name: Put the package into the starter
+        run: |
+          installed=starter/vendor/se7enxweb/information-collection-bundle
+          test -d "$installed"
+          diff -rq --exclude=.git package "$installed" || true
+          rsync -a --delete --exclude=.git package/ "$installed/"
+      - name: Start the mail catcher
+        run: |
+          docker run -d --name mail -p 1025:1025 -p 8025:8025 axllent/mailpit
+          printf 'APP_DEBUG=0\nMAILER_DSN=smtp://127.0.0.1:1025\n' >> starter/.env.local
+      - name: Start the web server
+        working-directory: starter
+        run: |
+          php bin/console cache:clear
+          php -S 127.0.0.1:8080 -t public public/index.php > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:8080/ && break; sleep 2; done
+      - name: Send a form and work with it in the administration
+        run: php package/tests/Pages/check_pages.php http://127.0.0.1:8080 http://127.0.0.1:8025
+        env:
+          ADMIN_PASSWORD: publish
+      - name: Errors
+        if: failure()
+        run: |
+          grep -hE 'CRITICAL|ERROR' starter/var/log/*.log | cut -c1-600 | tail -n 30 || true
+          grep -hE 'Fatal|Uncaught' "$RUNNER_TEMP/server.log" | tail -n 10 || true
