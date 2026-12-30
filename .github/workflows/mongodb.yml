@@ -1,0 +1,55 @@
+name: MongoDB
+
+on:
+  pull_request: ~
+  workflow_dispatch: ~
+
+concurrency:
+  group: mongodb-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The first core with the storage on MongoDB
+  CORE_VERSION: '6.x-dev as 6.0.0.99'
+  DOCTRINE_SCHEMA_VERSION: '6.x-dev'
+
+jobs:
+  tests:
+    name: MongoDB ${{ matrix.mongodb }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mongodb: ['5.0', '8.0']
+    env:
+      MONGODB_URL: mongodb://127.0.0.1:27017/forms_test
+    steps:
+      - uses: actions/checkout@v6
+      - name: Start a replica set with one member
+        run: |
+          shell='$(command -v mongosh || command -v mongo) --quiet --eval'
+          docker run -d --name replica -p 27017:27017 mongo:${{ matrix.mongodb }} --replSet rs0 --bind_ip_all
+          for try in $(seq 1 60); do
+              docker exec replica sh -c "$shell 'db.runCommand({ ping: 1 }).ok'" && break
+              sleep 1
+          done
+          docker exec replica sh -c "$shell 'rs.initiate({ _id: \"rs0\", members: [{ _id: 0, host: \"127.0.0.1:27017\" }] })'"
+          for try in $(seq 1 60); do
+              [ "$(docker exec replica sh -c "$shell 'db.hello().isWritablePrimary'")" = true ] && exit 0
+              sleep 1
+          done
+          echo "::error::The replica set has no primary"
+          exit 1
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mongodb, pdo_sqlite
+          coverage: none
+
+      - run: composer require --no-update "se7enxweb/exponential-platform-dxp-core:${CORE_VERSION}" "se7enxweb/doctrine-schema:${DOCTRINE_SCHEMA_VERSION}"
+      # Some packages of this line require development versions of others
+      - run: composer config minimum-stability dev && composer config prefer-stable true
+      - run: composer update --prefer-dist --no-scripts
+
+      - run: vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php --colors=always --fail-on-skipped tests/MongoDb

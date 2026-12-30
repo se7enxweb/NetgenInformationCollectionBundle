@@ -9,6 +9,8 @@
     <testsuites>
         <testsuite name="Information Collection">
             <directory>tests</directory>
+            <!-- Needs a MongoDB server, see .github/workflows/mongodb.yml -->
+            <exclude>tests/MongoDb</exclude>
         </testsuite>
     </testsuites>
 </phpunit>
