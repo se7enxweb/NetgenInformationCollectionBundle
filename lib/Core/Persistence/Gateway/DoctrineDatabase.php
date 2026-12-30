@@ -6,7 +6,7 @@ namespace Netgen\InformationCollection\Core\Persistence\Gateway;
 
 use Doctrine\DBAL\Connection;
 
-final class DoctrineDatabase
+class DoctrineDatabase
 {
     private Connection $connection;
 

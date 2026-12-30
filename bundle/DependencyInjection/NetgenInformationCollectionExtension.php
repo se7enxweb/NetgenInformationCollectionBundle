@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Netgen\Bundle\InformationCollectionBundle\DependencyInjection;
 
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware\ConfigurationProcessor;
+use Ibexa\Core\Base\Container\Compiler\Storage\Legacy\MongoDbServicesPass;
 use Ibexa\Bundle\Core\DependencyInjection\Configuration\SiteAccessAware\ContextualizerInterface;
 use Ibexa\Core\Helper\TranslationHelper;
 use League\Csv\Writer;
@@ -42,6 +43,10 @@ class NetgenInformationCollectionExtension extends Extension implements PrependE
         $libResourceLoader->load('services.yml');
         $libResourceLoader->load('parameters.yml');
         $libResourceLoader->load('default_settings.yml');
+        // Older versions of core store in SQL databases only
+        if (class_exists(MongoDbServicesPass::class)) {
+            $libResourceLoader->load('mongodb.yml');
+        }
 
         $this->processSemanticConfig($container, $config);
 
