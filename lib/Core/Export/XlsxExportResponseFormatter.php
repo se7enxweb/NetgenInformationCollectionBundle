@@ -51,7 +51,7 @@ final class XlsxExportResponseFormatter implements ExportResponseFormatter
         $activeSheet->fromArray($export->getHeader(), null, 'A1', true);
         $activeSheet->fromArray($export->getContents(), null, 'A2', true);
 
-        return SpreadsheetResponse::create(new Xlsx($spreadsheet), $contentName, 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        return ExportResponse::fromSpreadsheet(new Xlsx($spreadsheet), $contentName, 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     }
 
     public function formatToFile(Export $export, Content $content, string $path): File

@@ -58,7 +58,7 @@ final class XlsExportResponseFormatter implements ExportResponseFormatter
         $activeSheet->fromArray($export->getHeader(), null, 'A1', true);
         $activeSheet->fromArray($export->getContents(), null, 'A2', true);
 
-        return SpreadsheetResponse::create(new Xls($spreadsheet), $contentName, 'xls', 'application/vnd.ms-excel');
+        return ExportResponse::fromSpreadsheet(new Xls($spreadsheet), $contentName, 'xls', 'application/vnd.ms-excel');
     }
 
     public function formatToFile(Export $export, Content $content, string $path): File
