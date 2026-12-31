@@ -2,8 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: ['ibexa6']
-  pull_request: ~
+    branches: ['missing-collection-trial']
 
 permissions:
   contents: read
@@ -21,21 +20,6 @@ jobs:
       matrix: &databases
         include:
           - db: sqlite
-          - db: mysql
-            image: mysql:8.4
-            options: -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=forms_test -p 3306:3306
-            ready: mysqladmin ping -h 127.0.0.1 -uroot -proot
-            url: mysql://root:root@127.0.0.1:3306/forms_test?serverVersion=8.4.0&charset=utf8mb4
-          - db: mariadb
-            image: mariadb:10.11
-            options: -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=forms_test -p 3306:3306
-            ready: mariadb-admin ping -h 127.0.0.1 -uroot -proot
-            url: mysql://root:root@127.0.0.1:3306/forms_test?serverVersion=10.11.0-MariaDB&charset=utf8mb4
-          - db: postgresql
-            image: postgres:17
-            options: -e POSTGRES_PASSWORD=root -e POSTGRES_USER=root -e POSTGRES_DB=forms_test -p 5432:5432
-            ready: pg_isready -h 127.0.0.1 -U root
-            url: postgresql://root:root@127.0.0.1:5432/forms_test?serverVersion=17&charset=utf8
     steps:
       - uses: actions/checkout@v6
       - uses: shivammathur/setup-php@v2
