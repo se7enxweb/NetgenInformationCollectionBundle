@@ -207,7 +207,8 @@ foreach (array_filter($formats) as $format) {
     $values[$prefix . '[exportType]'] = $format;
     $values[$prefix . '[export]'] = '';
     [$status, $export] = request('admin', $collected . '/export/menu/' . FORM_CONTENT, nest($values));
-    $complete = str_starts_with($format, 'phpexcel') ? strlen($export) > 1000 : str_contains($export, 'Ada') && str_contains($export, 'Grace');
+    // In debug mode, a fault after the file would add an error page to it
+    $complete = str_starts_with($format, 'phpexcel') ? strlen($export) > 1000 && !str_contains($export, '<html') : str_contains($export, 'Ada') && str_contains($export, 'Grace');
     check('Export ' . $format, $status === 200 && $complete, 'HTTP ' . $status . ', ' . strlen($export) . ' bytes');
 }
 check('There are formats to export', count(array_filter($formats)) > 0);

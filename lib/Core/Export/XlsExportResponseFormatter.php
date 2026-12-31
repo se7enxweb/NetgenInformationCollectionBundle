@@ -16,7 +16,6 @@ use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-use function header;
 use function mb_substr;
 use function str_ends_with;
 use function str_replace;
@@ -59,14 +58,7 @@ final class XlsExportResponseFormatter implements ExportResponseFormatter
         $activeSheet->fromArray($export->getHeader(), null, 'A1', true);
         $activeSheet->fromArray($export->getContents(), null, 'A2', true);
 
-        header('Content-Type: application/vnd.ms-excel');
-        header('Content-Disposition: attachment;filename="' . $contentName . '.xls"');
-        header('Cache-Control: max-age=0');
-
-        $writer = new Xls($spreadsheet);
-        $writer->save('php://output');
-
-        return new Response('');
+        return SpreadsheetResponse::create(new Xls($spreadsheet), $contentName, 'xls', 'application/vnd.ms-excel');
     }
 
     public function formatToFile(Export $export, Content $content, string $path): File
