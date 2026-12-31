@@ -16,6 +16,8 @@ use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
+use function implode;
+use function iterator_to_array;
 use function str_ends_with;
 
 final class CsvExportResponseFormatter implements ExportResponseFormatter
@@ -51,9 +53,10 @@ final class CsvExportResponseFormatter implements ExportResponseFormatter
         $writer->insertOne($export->getHeader());
         $writer->insertAll($export->getContents());
 
-        $writer->output($contentName . '.csv');
+        // In parts, as the method for the whole text has another name in older versions of the library
+        $file = implode('', iterator_to_array($writer->chunk(8192), false));
 
-        return new Response('');
+        return ExportResponse::create($file, $contentName, 'csv', 'text/csv; charset=UTF-8');
     }
 
     public function formatToFile(Export $export, Content $content, string $path): File

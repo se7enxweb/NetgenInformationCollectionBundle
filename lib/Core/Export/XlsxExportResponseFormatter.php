@@ -16,7 +16,6 @@ use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-use function header;
 use function mb_substr;
 use function str_ends_with;
 
@@ -52,14 +51,7 @@ final class XlsxExportResponseFormatter implements ExportResponseFormatter
         $activeSheet->fromArray($export->getHeader(), null, 'A1', true);
         $activeSheet->fromArray($export->getContents(), null, 'A2', true);
 
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="' . $contentName . '.xlsx"');
-        header('Cache-Control: max-age=0');
-
-        $writer = new Xlsx($spreadsheet);
-        $writer->save('php://output');
-
-        return new Response('');
+        return ExportResponse::fromSpreadsheet(new Xlsx($spreadsheet), $contentName, 'xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     }
 
     public function formatToFile(Export $export, Content $content, string $path): File

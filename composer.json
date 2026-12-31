@@ -37,6 +37,7 @@
         "se7enxweb/synergy": "~8.2.5"
     },
     "require-dev": {
+        "league/csv": "^9.7",
         "netgen/coding-standard": "^1.0",
         "phpunit/phpunit": "^11.5 || ^12.0"
     },
