@@ -6,6 +6,7 @@ namespace Netgen\InformationCollection\Core\Service;
 
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\User\User;
+use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Netgen\InformationCollection\API\Exception\PersistingFailedException;
 use Netgen\InformationCollection\API\Exception\StoringAttributeFailedException;
 use Netgen\InformationCollection\API\Exception\StoringCollectionFailedException;
@@ -279,6 +280,10 @@ class InformationCollectionService implements InformationCollection
     protected function loadCollection(int $collectionId): Collection
     {
         $collection = $this->ezInfoCollectionRepository->loadCollection($collectionId);
+        if ($collection === null) {
+            throw new NotFoundException('information collection', $collectionId);
+        }
+
         $attributes = $this->ezInfoCollectionAttributeRepository->findBy(
             [
                 'informationCollectionId' => $collectionId,

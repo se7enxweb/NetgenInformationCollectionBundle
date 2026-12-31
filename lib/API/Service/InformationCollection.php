@@ -47,6 +47,8 @@ interface InformationCollection
 
     /**
      * Returns single collection.
+     *
+     * @throws \Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException if there is no collection with this id
      */
     public function getCollection(CollectionId $collectionId): Collection;
 

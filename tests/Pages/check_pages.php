@@ -226,6 +226,10 @@ check('A collection is made anonymous', $status === 200 && find($html, '//input[
 
 $status = $handle('collection-list', ['ContentId' => FORM_CONTENT, 'CollectionId' => [$first], 'DeleteCollectionAction' => '']);
 check('One collection is removed', $status === 200 && $listCollections()[1] === [$second], 'HTTP ' . $status);
+[$status] = request('admin', $collected . '/view/' . $first);
+check('A removed collection is not found', $status === 404, 'HTTP ' . $status);
+$status = $handle('collection', ['ContentId' => FORM_CONTENT, 'CollectionId' => $first, 'AnonymizeCollectionAction' => '']);
+check('A removed collection is not made anonymous', $status === 404, 'HTTP ' . $status);
 
 $status = $handle('contents', ['ContentId' => [FORM_CONTENT], 'DeleteCollectionByContentAction' => '']);
 check('All collections of the form are removed', $status === 200 && $listCollections() === [200, []], 'HTTP ' . $status);
