@@ -25,6 +25,17 @@ The generated input interface depends on the datatype that represents the attrib
 
 This bundle reimplements information collection feature in Ibexa Platform stack.
 
+Database tables
+---------------
+
+The forms are stored in `ezinfocollection` and `ezinfocollection_attribute`, the tables Exponential uses as well. A new
+project gets them from `exponential:install`. A project that is installed already, and gets the bundle later or did not
+have the tables so far, creates them with its next migrations. Tables that exist stay as they are:
+
+```bash
+php bin/console ibexa:doctrine:migrations:migrate
+```
+
 License, docs and installation instructions
 -------------------------------------------
 

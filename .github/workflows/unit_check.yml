@@ -1,0 +1,15 @@
+name: Unit check
+on: push
+permissions: { contents: read }
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 0 }
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.5', extensions: 'pdo_sqlite, pdo_mysql, pdo_pgsql', coverage: none }
+      - run: echo COMPOSER_NO_AUDIT=0 >> "$GITHUB_ENV"
+      - run: composer validate --no-check-publish; composer config minimum-stability dev; composer config prefer-stable true; composer update --prefer-dist --no-scripts
+      - run: vendor/bin/phpunit --colors=never
