@@ -91,7 +91,7 @@ final class TablesTest extends TestCase
     public function testTheInstallationStopsWithoutAnAnswer(bool $isPostgreSql): void
     {
         $platform = $isPostgreSql ? new PostgreSQLPlatform() : $this->connection->getDatabasePlatform();
-        $connection = $this->createMock(Connection::class);
+        $connection = $this->createStub(Connection::class);
         $connection->method('getDatabasePlatform')->willReturn($platform);
         $connection->method('fetchOne')->willThrowException(new RuntimeException('no answer'));
         $this->connection = $connection;

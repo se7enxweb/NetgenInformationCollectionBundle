@@ -91,6 +91,9 @@ jobs:
         working-directory: project
         run: |
           composer install --no-progress --no-scripts
+          # Older versions of the core stop at the second installation of a project with the kernel
+          composer update --no-progress --no-scripts se7enxweb/exponential-platform-dxp-core
+          composer show se7enxweb/exponential-platform-dxp-core | grep ^versions
           mv vendor/$PACKAGE "$RUNNER_TEMP/bundle-of-the-project"
           cp -r ../bundle vendor/$PACKAGE
           composer dump-autoload --no-scripts
