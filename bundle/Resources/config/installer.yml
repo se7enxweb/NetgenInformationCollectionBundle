@@ -1,0 +1,21 @@
+services:
+    # The connection of the installer: it has to look where the installer creates and drops
+    netgen_information_collection.installer.listener.build_schema:
+        class: Netgen\Bundle\InformationCollectionBundle\Installer\BuildSchemaListener
+        arguments:
+            - '@ibexa.persistence.connection'
+            - '@Ibexa\Contracts\DoctrineSchema\SchemaImporterInterface'
+            - '@=service("kernel").locateResource("@NetgenInformationCollectionBundle/Resources/schema/schema.yaml")'
+        tags:
+            - { name: kernel.event_subscriber }
+
+    # The connection the forms are stored with
+    netgen_information_collection.command.create_tables:
+        class: Netgen\Bundle\InformationCollectionBundle\Command\CreateTablesCommand
+        arguments:
+            - '@=service("doctrine.orm.entity_manager").getConnection()'
+            - '@Ibexa\Contracts\DoctrineSchema\SchemaImporterInterface'
+            - '@=service("kernel").locateResource("@NetgenInformationCollectionBundle/Resources/schema/schema.yaml")'
+            - '%ibexa.schema.default_table_options%'
+        tags:
+            - { name: console.command, command: 'nginfocollector:create-tables' }
