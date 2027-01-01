@@ -1,0 +1,171 @@
+name: Projects
+
+# Real installations, with the kernel of Exponential and without it: every database gets each table once, and a form
+# somebody sent is still there after the installation has run again.
+
+on:
+  push:
+    branches: [create-tables-check-4]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: projects-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  project:
+    name: ${{ matrix.kernel }}, ${{ matrix.database }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        kernel: [with the kernel, without the kernel]
+        database: [mysql, postgresql, sqlite]
+        include:
+          - { kernel: with the kernel, project: exponential-platform-nexus, ref: 1.3.0.x }
+          - { kernel: without the kernel, project: exponential-platform-dxp-starter, ref: main }
+    env:
+      COMPOSER_NO_INTERACTION: '1'
+      PACKAGE: se7enxweb/information-collection-bundle
+      FORMS: php ../bundle/tests/NewProject/forms.php
+      INSTALL: php bin/console exponential:install --no-interaction exponential-oss
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: bundle
+      - uses: actions/checkout@v6
+        with:
+          repository: se7enxweb/${{ matrix.project }}
+          ref: ${{ matrix.ref }}
+          path: project
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: gd, intl, xsl, pdo_mysql, mysqli, pdo_pgsql, pgsql, pdo_sqlite, sqlite3
+          ini-values: memory_limit=-1
+          coverage: none
+      - name: Keep the security check of Composer on
+        run: echo COMPOSER_NO_AUDIT=0 >> "$GITHUB_ENV"
+
+      - name: Start MySQL
+        if: matrix.database == 'mysql'
+        run: |
+          docker run -d --name db -p 3306:3306 -e MYSQL_ROOT_PASSWORD=root mysql:8.4 \
+              --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_520_ci
+          # A first, temporary server does not answer over TCP
+          for i in $(seq 1 90); do docker exec db mysql -h127.0.0.1 -uroot -proot -e 'SELECT 1' >/dev/null 2>&1 && break; sleep 2; done
+          docker exec db mysql -h127.0.0.1 -uroot -proot -e 'CREATE DATABASE first; CREATE DATABASE second; SELECT VERSION()'
+
+      - name: Start PostgreSQL
+        if: matrix.database == 'postgresql'
+        run: |
+          docker run -d --name db -p 5432:5432 -e POSTGRES_USER=site -e POSTGRES_PASSWORD=site -e POSTGRES_DB=first postgres:17
+          for i in $(seq 1 60); do docker exec db psql -h127.0.0.1 -Usite -c 'SELECT 1' first >/dev/null 2>&1 && break; sleep 2; done
+          docker exec db psql -h127.0.0.1 -Usite -c 'CREATE DATABASE second' first
+
+      - name: Configure the project
+        working-directory: project
+        run: |
+          case ${{ matrix.database }} in
+              mysql) url='mysql://root:root@127.0.0.1:3306/first?serverVersion=8.4.0&charset=utf8mb4' ;;
+              postgresql) url='postgresql://site:site@127.0.0.1:5432/first?serverVersion=17&charset=utf8' ;;
+              sqlite) url='sqlite:///%kernel.project_dir%/var/first.db' ;;
+          esac
+          {
+              echo APP_ENV=dev
+              echo SERVER_ENVIRONMENT=dev
+              echo "APP_SECRET=$(openssl rand -hex 16)"
+              echo "DATABASE_URL=\"${url}\""
+              echo MESSENGER_TRANSPORT_DSN=sync://
+              echo MAILER_DSN=null://null
+              echo SEARCH_ENGINE=legacy
+          } > .env.local
+          composer config -g github-oauth.github.com "${{ github.token }}"
+
+      - name: Create a project with the kernel
+        if: matrix.kernel == 'with the kernel'
+        working-directory: project
+        run: |
+          composer install --no-progress --no-scripts
+          mv vendor/$PACKAGE "$RUNNER_TEMP/bundle-of-the-project"
+          cp -r ../bundle vendor/$PACKAGE
+          composer dump-autoload --no-scripts
+          test -f ezpublish_legacy/index.php
+
+      - name: Create a project without the kernel
+        if: matrix.kernel == 'without the kernel'
+        working-directory: project
+        run: |
+          composer config repositories.bundle \
+              "{\"type\": \"path\", \"url\": \"../bundle\", \"options\": {\"symlink\": false, \"versions\": {\"$PACKAGE\": \"4.0.99\"}}}"
+          composer require --no-progress --no-scripts $PACKAGE:4.0.99
+          grep -qF 'NetgenInformationCollectionBundle::class' config/bundles.php \
+              || sed -i 's/^];$/    Netgen\\Bundle\\InformationCollectionBundle\\NetgenInformationCollectionBundle::class => ["all" => true],\n];/' config/bundles.php
+          test ! -e ezpublish_legacy
+
+      - name: Tests of the tables
+        if: matrix.kernel == 'with the kernel' && matrix.database == 'sqlite'
+        working-directory: project
+        run: vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php ../bundle/tests/Installer
+
+      - name: A new project, installed twice
+        working-directory: project
+        run: |
+          php bin/console cache:clear
+          $INSTALL
+          $FORMS check 0
+          $FORMS store
+          $FORMS exponential
+          $FORMS check 2
+          $INSTALL
+          $FORMS check 2
+          $FORMS store
+          $FORMS exponential
+          $FORMS check 4
+
+      - name: Another database, which has the tables before the installation
+        working-directory: project
+        run: |
+          sed -i '/^DATABASE_URL/s/first/second/' .env.local
+          if [ -e ezpublish_legacy ]; then
+              $FORMS kernel-tables
+          else
+              php bin/console nginfocollector:create-tables --dump-sql
+              php bin/console nginfocollector:create-tables
+          fi
+          $FORMS exponential
+          $FORMS store
+          $INSTALL
+          $FORMS check 2
+          $INSTALL
+          php bin/console nginfocollector:create-tables | tee "$RUNNER_TEMP/command.txt"
+          test "$(grep -c 'exists, nothing changed' "$RUNNER_TEMP/command.txt")" = 2
+          $FORMS exponential
+          $FORMS store
+          $FORMS check 4
+
+      - name: The media demo of the core, before and after the correction
+        if: matrix.kernel == 'with the kernel'
+        working-directory: project
+        run: |
+          case ${{ matrix.database }} in
+              mysql) docker exec db mysql -h127.0.0.1 -uroot -proot -e 'CREATE DATABASE third' ;;
+              postgresql) docker exec db psql -h127.0.0.1 -Usite -c 'CREATE DATABASE third' first ;;
+          esac
+          sed -i '/^DATABASE_URL/s/second/third/' .env.local
+          MEDIA='php bin/console exponential:install --no-interaction --skip-indexing exponential-media'
+          $MEDIA > ../media1.txt 2>&1 || { tail -30 ../media1.txt; exit 1; }
+          $FORMS store; $FORMS exponential; $FORMS check 2
+          $MEDIA > ../media2.txt 2>&1 || { tail -30 ../media2.txt; exit 1; }
+          echo "=== released core:"; if $FORMS check 2; then echo "NOT EXPECTED: the forms are still there"; exit 1; fi
+          $FORMS check 0
+          python3 ../bundle/check/core-media.py vendor/se7enxweb/exponential-platform-dxp-core/src/bundle/RepositoryInstaller/Installer/ExponentialMediaInstaller.php
+          grep -c TABLES_TO_KEEP vendor/se7enxweb/exponential-platform-dxp-core/src/bundle/RepositoryInstaller/Installer/ExponentialMediaInstaller.php
+          $FORMS store; $FORMS exponential
+          $MEDIA > ../media3.txt 2>&1 || { tail -30 ../media3.txt; exit 1; }
+          echo "=== corrected core:"; $FORMS check 2
+          $FORMS exponential; $FORMS store; $FORMS check 4

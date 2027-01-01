@@ -25,6 +25,24 @@ The generated input interface depends on the datatype that represents the attrib
 
 This bundle reimplements information collection feature in Ibexa Platform stack.
 
+Database tables
+---------------
+
+The forms are stored in `ezinfocollection` and `ezinfocollection_attribute`, the tables Exponential uses as well. A new
+project gets them from `exponential:install`. In a project that is installed already, this command creates the ones that
+are missing; with `--dump-sql` it only shows the statements:
+
+```bash
+php bin/console nginfocollector:create-tables
+```
+
+Neither of them changes or deletes a table that exists, so the forms stay when `exponential:install` runs again. If the
+database does not tell whether it has the tables, the installation stops. A project with the setting
+`ibexa.installer.doctrine_migrations` installs with migrations only and needs the command as well.
+
+`ibexa:doctrine:migrations:diff` and `ibexa:doctrine:schema:dump-sql --compare` propose `DROP TABLE` for both tables
+where they exist. Take these statements out.
+
 License, docs and installation instructions
 -------------------------------------------
 
