@@ -129,7 +129,7 @@ jobs:
           swap
           look 'tables of Exponential, with the listener'
           php ../bundle/tests/NewProject/store_form.php
-          php bin/console doctrine:query:sql 'DROP TABLE ezinfocollection_attribute'; php bin/console doctrine:query:sql 'DROP TABLE ezinfocollection'
+          php bin/console dbal:run-sql 'DROP TABLE ezinfocollection_attribute'; php bin/console dbal:run-sql 'DROP TABLE ezinfocollection'
           php bin/console ibexa:doctrine:migrations:migrate --no-interaction | tail -3
           echo '##### tables of the migration'; show
           look 'tables of the migration'
