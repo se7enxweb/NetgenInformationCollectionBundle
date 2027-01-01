@@ -95,14 +95,19 @@ jobs:
           composer dump-autoload --no-scripts
           test -f ezpublish_legacy/index.php
 
-      - name: Take the kernel out
+      # The installer creates the tables of the kernel if the kernel has its SQL files. The rest of it has to stay, the
+      # autoloader of Composer needs it.
+      - name: Take the SQL files of the kernel out
         if: matrix.kernel == 'without the kernel'
         working-directory: project
-        run: mv ezpublish_legacy "$RUNNER_TEMP/kernel-of-the-project"
+        run: mv ezpublish_legacy/kernel/sql "$RUNNER_TEMP/sql-of-the-kernel"
 
       - name: Tests of the tables
         if: matrix.kernel == 'with the kernel' && matrix.database == 'sqlite'
         working-directory: project
+        env:
+          # Other packages have deprecated code
+          SYMFONY_DEPRECATIONS_HELPER: weak
         run: vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php ../bundle/tests/Installer
 
       - name: A new project, installed twice
@@ -124,7 +129,7 @@ jobs:
         working-directory: project
         run: |
           sed -i '/^DATABASE_URL/s/first/second/' .env.local
-          if [ -e ezpublish_legacy ]; then
+          if [ -e ezpublish_legacy/kernel/sql ]; then
               $FORMS kernel-tables
           else
               php bin/console nginfocollector:create-tables --dump-sql
