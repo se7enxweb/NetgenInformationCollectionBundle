@@ -1,0 +1,16 @@
+services:
+    netgen_information_collection.installer.listener.build_schema:
+        class: Netgen\Bundle\InformationCollectionBundle\Installer\BuildSchemaListener
+        arguments:
+            - '@=service("kernel").locateResource("@NetgenInformationCollectionBundle/Resources/schema/schema.yaml")'
+        tags:
+            - { name: kernel.event_subscriber }
+
+    # The class name is the version Doctrine records
+    Netgen\Bundle\InformationCollectionBundle\Migration\CreateInformationCollectionTablesMigration:
+        arguments:
+            - '@ibexa.persistence.connection'
+            - '@logger'
+            - '@Ibexa\Contracts\DoctrineSchema\Builder\SchemaBuilderInterface'
+        tags:
+            - { name: ibexa.doctrine_migrations.migration }
