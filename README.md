@@ -36,7 +36,8 @@ are missing; with `--dump-sql` it only shows the statements:
 php bin/console nginfocollector:create-tables
 ```
 
-Neither of them changes or deletes a table that exists, so the forms stay when `exponential:install` runs again. If the
+Neither of them changes or deletes a table that exists, so the forms stay when `exponential:install` runs again. Only the
+type `exponential-media` of `se7enxweb/exponential-platform-dxp-core` up to version 5.1.6 still deletes them. If the
 database does not tell whether it has the tables, the installation stops. A project with the setting
 `ibexa.installer.doctrine_migrations` installs with migrations only and needs the command as well.
 

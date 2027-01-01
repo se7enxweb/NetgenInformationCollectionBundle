@@ -109,7 +109,7 @@ jobs:
         working-directory: project
         run: |
           install_again() {
-              $INSTALL || { test "$MAY_STOP" = true; echo "The core has stopped. The forms have to be there all the same."; }
+              $INSTALL || { test "$MAY_STOP" = true && echo "The core has stopped. The forms have to be there all the same."; }
           }
           php bin/console cache:clear
           $INSTALL
@@ -127,7 +127,7 @@ jobs:
         working-directory: project
         run: |
           install_again() {
-              $INSTALL || { test "$MAY_STOP" = true; echo "The core has stopped. The forms have to be there all the same."; }
+              $INSTALL || { test "$MAY_STOP" = true && echo "The core has stopped. The forms have to be there all the same."; }
           }
           sed -i '/^DATABASE_URL/s/first/second/' .env.local
           if [ -e ezpublish_legacy ]; then
