@@ -38,6 +38,7 @@ class NetgenInformationCollectionExtension extends Extension implements PrependE
 
         $bundleResourceLoader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
         $bundleResourceLoader->load('services.yml');
+        $bundleResourceLoader->load('installer.yml');
 
         $libResourceLoader = new Loader\YamlFileLoader($container, new FileLocator(__DIR__ . '/../../lib/Resources/config'));
         $libResourceLoader->load('services.yml');
