@@ -25,6 +25,21 @@ The generated input interface depends on the datatype that represents the attrib
 
 This bundle reimplements information collection feature in Ibexa Platform stack.
 
+Database tables
+---------------
+
+The forms are stored in `ezinfocollection` and `ezinfocollection_attribute`, the tables Exponential uses as well. A new
+project gets them from `exponential:install`. A project that is installed already, and gets the bundle later or did not
+have the tables so far, creates them with its next migrations. Tables that exist stay as they are:
+
+```bash
+php bin/console ibexa:doctrine:migrations:migrate
+```
+
+Tables created by Exponential work as they are. They keep `data_float` in single precision, and on PostgreSQL they number
+the rows with a sequence. `ibexa:doctrine:schema:dump-sql --compare` and `ibexa:doctrine:migrations:diff` list these
+differences, and SQLite gets the tables rebuilt for them. None of these statements is needed.
+
 License, docs and installation instructions
 -------------------------------------------
 

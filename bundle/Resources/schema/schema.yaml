@@ -1,0 +1,79 @@
+# As in lib/Doctrine/mappings
+tables:
+    ezinfocollection:
+        id:
+            id:
+                type: integer
+                nullable: false
+                options:
+                    autoincrement: true
+        fields:
+            contentobject_id:
+                type: integer
+                nullable: false
+                options:
+                    default: '0'
+            created:
+                type: integer
+                nullable: false
+                options:
+                    default: '0'
+            creator_id:
+                type: integer
+                nullable: false
+                options:
+                    default: '0'
+            modified:
+                type: integer
+                nullable: true
+                options:
+                    default: '0'
+            user_identifier:
+                type: string
+                nullable: true
+                length: 34
+        indexes:
+            ezinfocollection_co_id_created:
+                fields: [contentobject_id, created]
+    ezinfocollection_attribute:
+        id:
+            id:
+                type: integer
+                nullable: false
+                options:
+                    autoincrement: true
+        fields:
+            contentclass_attribute_id:
+                type: integer
+                nullable: false
+                options:
+                    default: '0'
+            contentobject_attribute_id:
+                type: integer
+                nullable: true
+            contentobject_id:
+                type: integer
+                nullable: true
+            data_float:
+                type: float
+                nullable: true
+            data_int:
+                type: integer
+                nullable: true
+            data_text:
+                type: text
+                nullable: true
+            informationcollection_id:
+                type: integer
+                nullable: false
+                options:
+                    default: '0'
+        indexes:
+            ezinfocollection_attr_cca_id:
+                fields: [contentclass_attribute_id]
+            ezinfocollection_attr_co_id:
+                fields: [contentobject_id]
+            ezinfocollection_attr_coa_id:
+                fields: [contentobject_attribute_id]
+            ezinfocollection_attr_ic_id:
+                fields: [informationcollection_id]

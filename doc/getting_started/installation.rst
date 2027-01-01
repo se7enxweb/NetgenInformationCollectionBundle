@@ -41,3 +41,14 @@ Add this to `config.yml`, it will make Doctrine automatically load the mappings 
     doctrine:
         orm:
             auto_mapping: true
+
+
+Create the database tables
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A new project gets the tables `ezinfocollection` and `ezinfocollection_attribute` from `exponential:install`. In a
+project that is installed already, create them with the migrations. Tables that exist stay as they are:
+
+.. code-block:: bash
+
+    $ php bin/console ibexa:doctrine:migrations:migrate
