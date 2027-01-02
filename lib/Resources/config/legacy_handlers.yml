@@ -28,3 +28,9 @@ services:
         class: Netgen\InformationCollection\Core\Persistence\FieldHandler\Custom\DateFieldHandler
         tags:
             - { name: netgen_information_collection.field_handler.custom }
+
+    # After the handlers of a project, which may store more than the name
+    netgen_information_collection.field_handler.file:
+        class: Netgen\InformationCollection\Core\Persistence\FieldHandler\Custom\FileFieldHandler
+        tags:
+            - { name: netgen_information_collection.field_handler.custom, priority: -100 }

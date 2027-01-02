@@ -23,9 +23,9 @@ services:
             - !tagged_iterator netgen_information_collection.field_handler.custom
 
     netgen_information_collection.mailer:
-        class: Netgen\InformationCollection\Core\Mailer\Mailer
+        class: Netgen\InformationCollection\Core\Mailer\SymfonyMailerBasedMailer
         arguments:
-            - '@mailer'
+            - '@mailer.mailer'
 
     netgen_information_collection.form.extension.field_definition:
         class: Netgen\Bundle\InformationCollectionBundle\EzPlatform\RepositoryForms\FieldDefinitionTypeExtension

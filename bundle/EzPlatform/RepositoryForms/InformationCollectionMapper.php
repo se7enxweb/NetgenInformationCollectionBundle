@@ -9,6 +9,8 @@ use eZ\Publish\API\Repository\Values\Content\Location;
 use eZ\Publish\API\Repository\Values\ContentType\ContentType;
 use eZ\Publish\API\Repository\Values\ContentType\FieldDefinition;
 use eZ\Publish\API\Repository\Values\ValueObject;
+use eZ\Publish\Core\FieldType\BinaryBase\Value as BinaryBaseValue;
+use eZ\Publish\Core\FieldType\Image\Value as ImageValue;
 use Netgen\InformationCollection\API\Value\InformationCollectionStruct;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use EzSystems\EzPlatformContentForms\Data\Mapper\FormDataMapperInterface;
@@ -41,6 +43,12 @@ final class InformationCollectionMapper
                         'field' => $field,
                     ]
                 );
+
+                // The form fields for files need a value to start with, the others start empty
+                $defaultValue = $fieldDef->defaultValue;
+                if ($defaultValue instanceof BinaryBaseValue || $defaultValue instanceof ImageValue) {
+                    $fieldData->value = $defaultValue;
+                }
 
                 $informationCollectionFields[] = $fieldData;
             }

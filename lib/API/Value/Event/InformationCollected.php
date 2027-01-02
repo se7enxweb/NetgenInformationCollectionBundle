@@ -10,7 +10,7 @@ use eZ\Publish\API\Repository\Values\ContentType\ContentType;
 use eZ\Publish\API\Repository\Values\Content\ContentInfo;
 use Netgen\InformationCollection\API\Exception\MissingAdditionalParameterException;
 use Netgen\InformationCollection\API\Value\InformationCollectionStruct;
-use Symfony\Component\EventDispatcher\Event;
+use Symfony\Contracts\EventDispatcher\Event;
 use function array_key_exists;
 
 final class InformationCollected extends Event
