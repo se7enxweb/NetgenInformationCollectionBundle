@@ -102,13 +102,15 @@ jobs:
         working-directory: project
         run: mv ezpublish_legacy/kernel/sql "$RUNNER_TEMP/sql-of-the-kernel"
 
-      - name: Tests of the tables
+      - name: Tests of the tables and of the form fields
         if: matrix.kernel == 'with the kernel' && matrix.database == 'sqlite'
         working-directory: project
         env:
           # Other packages have deprecated code
           SYMFONY_DEPRECATIONS_HELPER: weak
-        run: vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php ../bundle/tests/Installer
+        run: |
+          vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php ../bundle/tests/Installer
+          vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php ../bundle/tests/Forms
 
       - name: A new project, installed twice
         working-directory: project
