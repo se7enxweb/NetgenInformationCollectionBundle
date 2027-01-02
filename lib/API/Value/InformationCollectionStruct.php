@@ -18,7 +18,7 @@ final class InformationCollectionStruct extends ValueObject
     /**
      * @var \Ibexa\Contracts\ContentForms\Data\Content\FieldData[]
      */
-    private array $fieldsData;
+    private array $fieldsData = [];
 
     private Location $location;
 

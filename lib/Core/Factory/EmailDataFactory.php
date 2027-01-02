@@ -7,7 +7,6 @@ namespace Netgen\InformationCollection\Core\Factory;
 use Ibexa\Contracts\Core\Repository\FieldTypeService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Field;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
-use Ibexa\Core\FieldType\BinaryFile\Value as BinaryFileValue;
 use Ibexa\Core\Helper\FieldHelper;
 use Ibexa\Core\Helper\TranslationHelper;
 use Netgen\InformationCollection\API\ConfigurationConstants;
@@ -199,7 +198,7 @@ class EmailDataFactory implements EmailContentFactoryInterface
     }
 
     /**
-     * @return \Ibexa\Core\FieldType\BinaryFile\Value[]
+     * @return \Ibexa\Core\FieldType\Value[]
      */
     protected function resolveAttachments(string $contentTypeIdentifier, array $collectedFields): array
     {
@@ -207,34 +206,20 @@ class EmailDataFactory implements EmailContentFactoryInterface
             return [];
         }
 
-        $send = $this->config[ConfigurationConstants::ATTACHMENTS][ConfigurationConstants::CONTENT_TYPES][$contentTypeIdentifier] ?? true;
+        $send = $this->config[ConfigurationConstants::ATTACHMENTS][ConfigurationConstants::CONTENT_TYPES][$contentTypeIdentifier]
+            ?? $this->config[ConfigurationConstants::ATTACHMENTS]['enabled']
+            ?? true;
 
-        if (!$send) {
-            return [];
-        }
-
-        return $this->getBinaryFileFields($collectedFields);
+        return $send ? $this->getBinaryFileFields($collectedFields) : [];
     }
 
     /**
-     * @throws \Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException
+     * @param \Ibexa\Contracts\ContentForms\Data\Content\FieldData[] $collectedFields
      *
-     * @return \Ibexa\Core\FieldType\BinaryFile\Value[]
+     * @return \Ibexa\Core\FieldType\Value[] the files the visitor has uploaded
      */
     protected function getBinaryFileFields(array $collectedFields): array
     {
-        $filtered = [];
-
-        foreach ($collectedFields as $fieldData) {
-            /** @var \Ibexa\Contracts\ContentForms\Data\Content\FieldData $fieldData */
-            $value = $fieldData->value;
-            $fieldType = $this->fieldTypeService->getFieldType($fieldData->getFieldTypeIdentifier());
-
-            if ($value instanceof BinaryFileValue && !$fieldType->isEmptyValue($value)) {
-                $filtered[] = $value;
-            }
-        }
-
-        return empty($filtered) ? [] : $filtered;
+        return UploadedFiles::inFields($collectedFields);
     }
 }
