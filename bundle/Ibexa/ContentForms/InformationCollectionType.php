@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Netgen\Bundle\InformationCollectionBundle\Ibexa\ContentForms;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Core\FieldType\BinaryBase\Value as BinaryBaseValue;
+use Ibexa\Core\FieldType\Image\Value as ImageValue;
 use Netgen\Bundle\InformationCollectionBundle\Form\CaptchaType;
 use Netgen\InformationCollection\API\Service\CaptchaService;
 use Netgen\InformationCollection\API\Value\InformationCollectionStruct;
@@ -42,10 +44,17 @@ class InformationCollectionType extends AbstractType implements DataMapperInterf
         $struct = $options['data'];
 
         foreach ($struct->getFieldsData() as $fieldsDatum) {
-            $builder->add($fieldsDatum->fieldDefinition->identifier, InformationCollectionFieldType::class, [
+            $identifier = $fieldsDatum->fieldDefinition->identifier;
+            $defaultValue = $fieldsDatum->fieldDefinition->defaultValue;
+            $isFile = $defaultValue instanceof BinaryBaseValue || $defaultValue instanceof ImageValue;
+
+            $builder->add($identifier, InformationCollectionFieldType::class, [
                 'languageCode' => $options['languageCode'],
                 'mainLanguageCode' => $options['mainLanguageCode'],
                 'error_bubbling' => false,
+                // Faults found in this field are shown with it, those of a file with the button that selects the file
+                'property_path' => 'fieldsData[' . $identifier . ']',
+                'error_mapping' => $isFile ? ['value' => 'value.file'] : [],
             ]);
         }
 
