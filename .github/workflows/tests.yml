@@ -60,4 +60,4 @@ jobs:
           php vendor/phpunit/phpunit/phpunit --no-coverage --colors=never | tee "$RUNNER_TEMP/tests.txt"
           # At least the tests of today, and none of them skipped, incomplete or without a check
           n=$(sed -nE 's/^OK \(([0-9]+) tests, [0-9]+ assertions\)$/\1/p' "$RUNNER_TEMP/tests.txt")
-          test "${n:-0}" -ge 130
+          test "${n:-0}" -ge 134

@@ -82,7 +82,8 @@ class MailerTest extends TestCase
         $attachments = [
             new BinaryFileValue(
                 [
-                    'inputUri' => __DIR__ . "\attachment.txt",
+                    'inputUri' => __FILE__,
+                    'fileName' => 'attachment.txt',
                 ]
             ),
         ];
