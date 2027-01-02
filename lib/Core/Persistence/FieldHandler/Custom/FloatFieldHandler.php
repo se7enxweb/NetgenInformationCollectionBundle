@@ -35,6 +35,11 @@ class FloatFieldHandler implements CustomLegacyFieldHandlerInterface
      */
     public function getLegacyValue(Value $value, FieldDefinition $fieldDefinition): FieldValue
     {
+        if ($value->value === null) {
+            // The visitor left the field empty
+            return FieldValue::withStringValue($fieldDefinition->id, '');
+        }
+
         return FieldValue::withFloatValue($fieldDefinition->id, $value->value);
     }
 }

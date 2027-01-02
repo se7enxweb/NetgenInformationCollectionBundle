@@ -38,6 +38,11 @@ class DateAndTimeFieldHandler implements CustomLegacyFieldHandlerInterface
      */
     public function getLegacyValue(Value $value, FieldDefinition $fieldDefinition): FieldValue
     {
+        if ($value->value === null) {
+            // The visitor left the field empty
+            return FieldValue::withStringValue($fieldDefinition->id, '');
+        }
+
         return FieldValue::withIntValue($fieldDefinition->id, $value->value->getTimestamp());
     }
 }

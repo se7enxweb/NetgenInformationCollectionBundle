@@ -35,6 +35,11 @@ class DateFieldHandler implements CustomLegacyFieldHandlerInterface
      */
     public function getLegacyValue(Value $value, FieldDefinition $fieldDefinition): FieldValue
     {
+        if ($value->date === null) {
+            // The visitor left the field empty
+            return FieldValue::withStringValue($fieldDefinition->id, '');
+        }
+
         return FieldValue::withIntValue($fieldDefinition->id, $value->date->getTimestamp());
     }
 }
