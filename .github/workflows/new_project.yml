@@ -100,10 +100,12 @@ jobs:
               || sed -i 's/^];$/    Netgen\\Bundle\\InformationCollectionBundle\\NetgenInformationCollectionBundle::class => ["all" => true],\n];/' config/bundles.php
           test ${{ matrix.kernel == 'with the kernel' && '-f' || '! -e' }} ezpublish_legacy/index.php
 
-      - name: Tests of the tables
+      - name: Tests of the tables and of the form fields
         if: matrix.kernel == 'with the kernel' && matrix.database == 'sqlite'
         working-directory: project
-        run: phpunit --no-configuration --bootstrap vendor/autoload.php ../bundle/tests/Installer
+        run: |
+          phpunit --no-configuration --bootstrap vendor/autoload.php ../bundle/tests/Installer
+          phpunit --no-configuration --bootstrap vendor/autoload.php ../bundle/tests/Forms
 
       - name: A new project, installed twice
         working-directory: project
