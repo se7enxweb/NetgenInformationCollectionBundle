@@ -1,0 +1,63 @@
+name: Tests
+
+on:
+  push:
+    branches: ['1.x']
+  pull_request: ~
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.event_name }}
+
+jobs:
+  unit:
+    name: Unit tests, PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.1', '8.3', '8.5']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: bundle
+      # The bundle has no lock file, and Composer's security check refuses older framework packages when it is installed on
+      # its own. So its packages come from a published project of this line. That project's own list of accepted advisories
+      # is used unchanged: nothing is added to it here, and the security check stays on.
+      - uses: actions/checkout@v6
+        with:
+          repository: se7enxweb/exponential-platform-legacy
+          ref: v2.5.0.16
+          path: project
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, curl, intl, xsl, xml, mbstring, ctype, iconv, zip, pdo_sqlite, sqlite3
+          # Everything but the notices about deprecated calls, which the framework of this line causes itself
+          ini-values: memory_limit=-1, date.timezone=UTC, error_reporting=8191
+          coverage: none
+      - name: Keep the security check of Composer on
+        run: echo COMPOSER_NO_AUDIT=0 >> "$GITHUB_ENV"
+      - name: Install the packages with this version of the bundle
+        working-directory: project
+        env:
+          COMPOSER_NO_INTERACTION: '1'
+        run: |
+          composer config -g github-oauth.github.com "${{ github.token }}"
+          php ../bundle/tests/project.php composer.json ../bundle
+          composer update --no-scripts --no-plugins --no-progress --prefer-dist
+          composer show se7enxweb/information-collection-bundle | grep -E '^(name|versions|source|dist|path)'
+          test "$(realpath vendor/se7enxweb/information-collection-bundle)" = "$(realpath ../bundle)"
+          ln -s "$PWD/vendor" ../bundle/vendor
+      - name: Run the tests
+        working-directory: bundle
+        run: |
+          set -o pipefail
+          git log -1 --format='Commit %H'
+          php vendor/phpunit/phpunit/phpunit --no-coverage --colors=never | tee "$RUNNER_TEMP/tests.txt"
+          # At least the tests of today, and none of them skipped, incomplete or without a check
+          n=$(sed -nE 's/^OK \(([0-9]+) tests, [0-9]+ assertions\)$/\1/p' "$RUNNER_TEMP/tests.txt")
+          test "${n:-0}" -ge 130
