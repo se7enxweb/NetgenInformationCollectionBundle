@@ -33,7 +33,7 @@ class TemplateDataTest extends TestCase
      */
     protected $templateWrapper;
 
-    public function setUp()
+    public function setUp(): void
     {
         $twig = new Twig_Environment(
             new Twig_Loader_Array(

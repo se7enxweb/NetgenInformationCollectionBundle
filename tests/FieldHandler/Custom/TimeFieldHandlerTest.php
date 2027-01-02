@@ -29,7 +29,7 @@ class TimeFieldHandlerTest extends TestCase
      */
     protected $value;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->handler = new TimeFieldHandler();
         $this->dt = new DateTime();

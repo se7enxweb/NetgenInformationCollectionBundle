@@ -34,32 +34,32 @@ class DatabaseActionTest extends TestCase
     protected $action;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $factory;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $repository;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $secondRepository;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $ezRepository;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $contentType;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $contentService;
 
@@ -78,7 +78,7 @@ class DatabaseActionTest extends TestCase
      */
     protected $legacyData;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->factory = $this->getMockBuilder(FieldDataFactory::class)
             ->disableOriginalConstructor()
@@ -234,11 +234,9 @@ class DatabaseActionTest extends TestCase
         $this->action->act($event);
     }
 
-    /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\ActionFailedException
-     */
     public function testActWithExceptionOnInformationCollectionRepository()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\ActionFailedException::class);
         $location = new Location(array(
             'contentInfo' => new ContentInfo(array(
                 'id' => 123,
@@ -304,11 +302,9 @@ class DatabaseActionTest extends TestCase
         $this->action->act($event);
     }
 
-    /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\ActionFailedException
-     */
     public function testActWithExceptionOnInformationCollectionAttributeRepository()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\ActionFailedException::class);
         $location = new Location(array(
             'contentInfo' => new ContentInfo(array(
                 'id' => 123,

@@ -18,21 +18,21 @@ class InformationCollectionMapperTest extends TestCase
     private $mapper;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     private $registry;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     private $handler;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     private $propertyAccessor;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->propertyAccessor = $this->getMockBuilder('Symfony\Component\PropertyAccess\PropertyAccessorInterface')
             ->disableOriginalConstructor()
@@ -93,8 +93,8 @@ class InformationCollectionMapperTest extends TestCase
             ->getMock();
 
         $config->expects($this->once())
-            ->willReturn(true)
-            ->method('getMapped');
+            ->method('getMapped')
+            ->willReturn(true);
 
         $propertyPath = $this->getMockBuilder('Symfony\Component\PropertyAccess\PropertyPathInterface')
             ->disableOriginalConstructor()
@@ -102,43 +102,41 @@ class InformationCollectionMapperTest extends TestCase
             ->getMockForAbstractClass();
 
         $propertyPath->expects($this->once())
-            ->willReturn('name')
-            ->method('__toString');
+            ->method('__toString')
+            ->willReturn('name');
 
         $form = $this->getForm();
 
         $form->expects($this->once())
-            ->willReturn(true)
-            ->method('isSubmitted');
+            ->method('isSubmitted')
+            ->willReturn(true);
 
         $form->expects($this->once())
-            ->willReturn(true)
-            ->method('isSynchronized');
+            ->method('isSynchronized')
+            ->willReturn(true);
 
         $form->expects($this->once())
-            ->willReturn(false)
-            ->method('isDisabled');
+            ->method('isDisabled')
+            ->willReturn(false);
 
         $form->expects($this->once())
-            ->willReturn('Some name')
-            ->method('getData');
+            ->method('getData')
+            ->willReturn('Some name');
 
         $form->expects($this->once())
-            ->willReturn($config)
-            ->method('getConfig');
+            ->method('getConfig')
+            ->willReturn($config);
 
         $form->expects($this->once())
-            ->willReturn($propertyPath)
-            ->method('getPropertyPath');
+            ->method('getPropertyPath')
+            ->willReturn($propertyPath);
 
         $this->mapper->mapFormsToData(array($form), $data);
     }
 
-    /**
-     * @expectedException \RuntimeException
-     */
     public function testMapFormsToDataWithoutValidFieldDefinition()
     {
+        $this->expectException(\RuntimeException::class);
         $contentType = new ContentType(
             array(
                 'id' => 123,
@@ -164,8 +162,8 @@ class InformationCollectionMapperTest extends TestCase
             ->getMock();
 
         $config->expects($this->once())
-            ->willReturn(true)
-            ->method('getMapped');
+            ->method('getMapped')
+            ->willReturn(true);
 
         $propertyPath = $this->getMockBuilder('Symfony\Component\PropertyAccess\PropertyPathInterface')
             ->disableOriginalConstructor()
@@ -173,30 +171,30 @@ class InformationCollectionMapperTest extends TestCase
             ->getMockForAbstractClass();
 
         $propertyPath->expects($this->once())
-            ->willReturn('name')
-            ->method('__toString');
+            ->method('__toString')
+            ->willReturn('name');
 
         $form = $this->getForm();
 
         $form->expects($this->once())
-            ->willReturn(true)
-            ->method('isSubmitted');
+            ->method('isSubmitted')
+            ->willReturn(true);
 
         $form->expects($this->once())
-            ->willReturn(true)
-            ->method('isSynchronized');
+            ->method('isSynchronized')
+            ->willReturn(true);
 
         $form->expects($this->once())
-            ->willReturn(false)
-            ->method('isDisabled');
+            ->method('isDisabled')
+            ->willReturn(false);
 
         $form->expects($this->once())
-            ->willReturn($config)
-            ->method('getConfig');
+            ->method('getConfig')
+            ->willReturn($config);
 
         $form->expects($this->once())
-            ->willReturn($propertyPath)
-            ->method('getPropertyPath');
+            ->method('getPropertyPath')
+            ->willReturn($propertyPath);
 
         $this->mapper->mapFormsToData(array($form), $data);
     }
@@ -237,8 +235,8 @@ class InformationCollectionMapperTest extends TestCase
             ->getMock();
 
         $config->expects($this->once())
-            ->willReturn(true)
-            ->method('getMapped');
+            ->method('getMapped')
+            ->willReturn(true);
 
         $propertyPath = $this->getMockBuilder('Symfony\Component\PropertyAccess\PropertyPathInterface')
             ->disableOriginalConstructor()
@@ -246,8 +244,8 @@ class InformationCollectionMapperTest extends TestCase
             ->getMockForAbstractClass();
 
         $propertyPath->expects($this->once())
-            ->willReturn('name')
-            ->method('__toString');
+            ->method('__toString')
+            ->willReturn('name');
 
         $form = $this->getForm();
 
@@ -255,21 +253,19 @@ class InformationCollectionMapperTest extends TestCase
             ->method('setData');
 
         $form->expects($this->once())
-            ->willReturn($config)
-            ->method('getConfig');
+            ->method('getConfig')
+            ->willReturn($config);
 
         $form->expects($this->once())
-            ->willReturn($propertyPath)
-            ->method('getPropertyPath');
+            ->method('getPropertyPath')
+            ->willReturn($propertyPath);
 
         $this->mapper->mapDataToForms($data, array($form));
     }
 
-    /**
-     * @expectedException \RuntimeException
-     */
     public function testMapDataToFormsWithInvalidFieldDefinition()
     {
+        $this->expectException(\RuntimeException::class);
         $contentType = new ContentType(
             array(
                 'id' => 123,
@@ -295,8 +291,8 @@ class InformationCollectionMapperTest extends TestCase
             ->getMock();
 
         $config->expects($this->once())
-            ->willReturn(true)
-            ->method('getMapped');
+            ->method('getMapped')
+            ->willReturn(true);
 
         $propertyPath = $this->getMockBuilder('Symfony\Component\PropertyAccess\PropertyPathInterface')
             ->disableOriginalConstructor()
@@ -304,18 +300,18 @@ class InformationCollectionMapperTest extends TestCase
             ->getMockForAbstractClass();
 
         $propertyPath->expects($this->once())
-            ->willReturn('name')
-            ->method('__toString');
+            ->method('__toString')
+            ->willReturn('name');
 
         $form = $this->getForm();
 
         $form->expects($this->once())
-            ->willReturn($config)
-            ->method('getConfig');
+            ->method('getConfig')
+            ->willReturn($config);
 
         $form->expects($this->once())
-            ->willReturn($propertyPath)
-            ->method('getPropertyPath');
+            ->method('getPropertyPath')
+            ->willReturn($propertyPath);
 
         $this->mapper->mapDataToForms($data, array($form));
     }

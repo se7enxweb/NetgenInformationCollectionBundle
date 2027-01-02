@@ -15,16 +15,16 @@ class FieldHandlerRegistryTest extends TestCase
     protected $registry;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $customHandler1;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $customHandler2;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->registry = new FieldHandlerRegistry();
         $this->customHandler1 = $this->getMockBuilder(CustomFieldHandlerInterface::class)
@@ -44,6 +44,10 @@ class FieldHandlerRegistryTest extends TestCase
     {
         $this->registry->addHandler($this->customHandler1);
         $this->registry->addHandler($this->customHandler2);
+
+        $handlers = new \ReflectionProperty($this->registry, 'handlers');
+        $handlers->setAccessible(true);
+        $this->assertSame(array($this->customHandler1, $this->customHandler2), $handlers->getValue($this->registry));
     }
 
     public function testItReturnsProperHandler()

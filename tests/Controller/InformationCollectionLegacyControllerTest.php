@@ -8,6 +8,7 @@ use eZ\Publish\Core\Repository\Values\Content\Location;
 use Netgen\Bundle\EzFormsBundle\Form\DataWrapper;
 use Netgen\Bundle\EzFormsBundle\Form\Payload\InformationCollectionStruct;
 use Netgen\Bundle\InformationCollectionBundle\API\Service\CaptchaService;
+use Netgen\Bundle\InformationCollectionBundle\API\Service\CaptchaValue;
 use Netgen\Bundle\InformationCollectionBundle\Controller\InformationCollectionLegacyController;
 use Netgen\Bundle\InformationCollectionBundle\Form\Builder\FormBuilder;
 use PHPUnit\Framework\TestCase;
@@ -26,56 +27,56 @@ class InformationCollectionLegacyControllerTest extends TestCase
     protected $controller;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $dispatcher;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $builder;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $captcha;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $locationService;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $request;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $formBuilder;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $form;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $ezContent;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $container;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $response;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->container = $this->getMockBuilder(ContainerInterface::class)
             ->disableOriginalConstructor()
@@ -87,10 +88,14 @@ class InformationCollectionLegacyControllerTest extends TestCase
             ->setMethods(array('createFormForLocation'))
             ->getMock();
 
-        $this->builder = $this->getMockBuilder(CaptchaService::class)
+        $this->captcha = $this->getMockBuilder(CaptchaService::class)
             ->disableOriginalConstructor()
             ->setMethods(array('getCaptcha', 'getSiteKey', 'isEnabled'))
             ->getMock();
+
+        $captchaValue = $this->getMockBuilder(CaptchaValue::class)->getMock();
+        $captchaValue->method('isValid')->willReturn(true);
+        $this->captcha->method('getCaptcha')->willReturn($captchaValue);
 
         $this->dispatcher = $this->getMockBuilder(EventDispatcherInterface::class)
             ->disableOriginalConstructor()
@@ -232,8 +237,9 @@ class InformationCollectionLegacyControllerTest extends TestCase
             ->method('handleRequest')
             ->with($this->request);
 
-        $this->form->expects($this->never())
-            ->method('isSubmitted');
+        $this->form->expects($this->once())
+            ->method('isSubmitted')
+            ->willReturn(true);
 
         $this->form->expects($this->once())
             ->method('isValid')

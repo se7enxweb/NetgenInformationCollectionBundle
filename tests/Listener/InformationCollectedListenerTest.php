@@ -17,11 +17,11 @@ class InformationCollectedListenerTest extends TestCase
     protected $listener;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $registry;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->registry = $this->getMockBuilder(ActionRegistry::class)
             ->disableOriginalConstructor()

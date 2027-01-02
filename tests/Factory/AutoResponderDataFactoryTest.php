@@ -38,17 +38,17 @@ class AutoResponderDataFactoryTest extends TestCase
     protected $config;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $translationHelper;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $fieldHelper;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $contentService;
 
@@ -58,12 +58,12 @@ class AutoResponderDataFactoryTest extends TestCase
     protected $contentType;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $twig;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $templateWrapper;
 
@@ -78,11 +78,11 @@ class AutoResponderDataFactoryTest extends TestCase
     protected $versionInfo;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $configResolver;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->config = array(
             'templates' => array(
@@ -188,15 +188,15 @@ class AutoResponderDataFactoryTest extends TestCase
             ->withAnyParameters()
             ->willReturn(false);
 
-        $this->translationHelper->expects($this->at(0))
+        $this->translationHelper->expects($this->exactly(2))
             ->method('getTranslatedField')
-            ->with($content, 'sender')
-            ->willReturn($senderField);
+            ->willReturnCallback(function ($from, $name) use ($content, $senderField, $subjectField) {
+                $this->assertSame($content, $from);
+                $fields = array('sender' => $senderField, 'auto_responder_subject' => $subjectField);
+                $this->assertArrayHasKey($name, $fields);
 
-        $this->translationHelper->expects($this->at(1))
-            ->method('getTranslatedField')
-            ->with($content, 'auto_responder_subject')
-            ->willReturn($subjectField);
+                return $fields[$name];
+            });
 
         $this->contentService->expects($this->once())
             ->method('loadContent')
@@ -282,10 +282,15 @@ class AutoResponderDataFactoryTest extends TestCase
             ->withAnyParameters()
             ->willReturn(false);
 
-        $this->translationHelper->expects($this->at(0))
+        $this->translationHelper->expects($this->exactly(1))
             ->method('getTranslatedField')
-            ->with($content, 'sender')
-            ->willReturn($senderField);
+            ->willReturnCallback(function ($from, $name) use ($content, $senderField) {
+                $this->assertSame($content, $from);
+                $fields = array('sender' => $senderField);
+                $this->assertArrayHasKey($name, $fields);
+
+                return $fields[$name];
+            });
 
         $this->contentService->expects($this->once())
             ->method('loadContent')

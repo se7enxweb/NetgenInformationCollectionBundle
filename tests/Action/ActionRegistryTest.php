@@ -56,27 +56,27 @@ class ActionRegistryTest extends TestCase
     protected $emptyConfig;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $action1;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $action2;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $action3;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $action4;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $logger;
 
@@ -91,11 +91,11 @@ class ActionRegistryTest extends TestCase
     protected $event2;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $configResolver;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->config = array(
             'default' => array(
@@ -185,6 +185,10 @@ class ActionRegistryTest extends TestCase
     {
         $this->registry->addAction('database', $this->action1, 1);
         $this->registry->addAction('email', $this->action2, 100);
+
+        $actions = new \ReflectionProperty($this->registry, 'actions');
+        $actions->setAccessible(true);
+        $this->assertSame(array('database', 'email'), array_column($actions->getValue($this->registry), 'name'));
     }
 
     public function testAct()
@@ -423,12 +427,12 @@ class ActionRegistryTest extends TestCase
     }
 
     /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\ActionFailedException
-     * @expectedExceptionMessage InformationCollection action database failed with reason cannot write to database
 
      */
     public function testThrowExceptionWhenDebugIsTrue()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\ActionFailedException::class);
+        $this->expectExceptionMessage('InformationCollection action database failed with reason cannot write to database');
         $this->registry->addAction('database', $this->action1, 1);
         $this->registry->addAction('email', $this->action2, 2);
 

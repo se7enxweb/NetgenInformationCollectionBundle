@@ -2,6 +2,7 @@
 
 namespace Netgen\Bundle\InformationCollectionBundle\Tests\Event;
 
+use eZ\Publish\Core\Repository\Values\Content\Content;
 use Netgen\Bundle\EzFormsBundle\Form\DataWrapper;
 use Netgen\Bundle\InformationCollectionBundle\Event\InformationCollected;
 use PHPUnit\Framework\TestCase;
@@ -13,10 +14,16 @@ class InformationCollectedTest extends TestCase
      */
     protected $event;
 
-    public function setUp()
+    /**
+     * @var Content
+     */
+    protected $additionalContent;
+
+    public function setUp(): void
     {
         $data = new DataWrapper('payload', 'definition', 'target');
-        $this->event = new InformationCollected($data, 'additional content');
+        $this->additionalContent = new Content(array('internalFields' => array()));
+        $this->event = new InformationCollected($data, $this->additionalContent);
 
         parent::setUp();
     }
@@ -26,6 +33,6 @@ class InformationCollectedTest extends TestCase
         $this->assertEquals('payload', $this->event->getInformationCollectionStruct());
         $this->assertEquals('definition', $this->event->getContentType());
         $this->assertEquals('target', $this->event->getLocation());
-        $this->assertEquals('additional content', $this->event->getAdditionalContent());
+        $this->assertSame($this->additionalContent, $this->event->getAdditionalContent());
     }
 }

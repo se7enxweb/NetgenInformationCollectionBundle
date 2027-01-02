@@ -19,11 +19,11 @@ class FieldDataFactoryTest extends TestCase
     protected $factory;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $registry;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->registry = $this->getMockBuilder(FieldHandlerRegistry::class)
             ->disableOriginalConstructor()

@@ -33,12 +33,10 @@ class ActionsPassTest extends AbstractCompilerPassTestCase
         );
     }
 
-    /**
-     * @expectedException \Symfony\Component\DependencyInjection\Exception\LogicException
-     * @expectedExceptionMessage 'netgen_information_collection.action' service tag needs an 'alias' attribute to identify the action. None given.
-     */
     public function testCompilerPassMustThrowExceptionIfActionServiceHasntGotAlias()
     {
+        $this->expectException(\Symfony\Component\DependencyInjection\Exception\LogicException::class);
+        $this->expectExceptionMessage('\'netgen_information_collection.action\' service tag needs an \'alias\' attribute to identify the action. None given.');
         $actionsRegistry = new Definition();
         $this->setDefinition('netgen_information_collection.action.registry', $actionsRegistry);
 
@@ -57,12 +55,10 @@ class ActionsPassTest extends AbstractCompilerPassTestCase
         );
     }
 
-    /**
-     * @expectedException \Symfony\Component\DependencyInjection\Exception\LogicException
-     * @expectedExceptionMessage Service my_action uses priority less than allowed. Priority must be greater than or equal to -255.
-     */
     public function testCompilerWithServicePriorityLessThanAllowed()
     {
+        $this->expectException(\Symfony\Component\DependencyInjection\Exception\LogicException::class);
+        $this->expectExceptionMessage('Service my_action uses priority less than allowed. Priority must be greater than or equal to -255.');
         $actionsRegistry = new Definition();
         $this->setDefinition('netgen_information_collection.action.registry', $actionsRegistry);
         $priority = Priority::MIN_PRIORITY - 1;
@@ -84,12 +80,10 @@ class ActionsPassTest extends AbstractCompilerPassTestCase
         );
     }
 
-    /**
-     * @expectedException \Symfony\Component\DependencyInjection\Exception\LogicException
-     * @expectedExceptionMessage Service my_action uses priority greater than allowed. Priority must be lower than or equal to 255.
-     */
     public function testCompilerWithServicePriorityGreaterThanAllowed()
     {
+        $this->expectException(\Symfony\Component\DependencyInjection\Exception\LogicException::class);
+        $this->expectExceptionMessage('Service my_action uses priority greater than allowed. Priority must be lower than or equal to 255.');
         $actionsRegistry = new Definition();
         $this->setDefinition('netgen_information_collection.action.registry', $actionsRegistry);
         $priority = Priority::MAX_PRIORITY + 1;
@@ -155,7 +149,7 @@ class ActionsPassTest extends AbstractCompilerPassTestCase
         );
     }
 
-    protected function registerCompilerPass(ContainerBuilder $container)
+    protected function registerCompilerPass(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new ActionsPass());
     }

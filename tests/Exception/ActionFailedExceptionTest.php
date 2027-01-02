@@ -7,12 +7,10 @@ use PHPUnit\Framework\TestCase;
 
 class ActionFailedExceptionTest extends TestCase
 {
-    /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\ActionFailedException
-     * @expectedExceptionMessage InformationCollection action test failed with reason some reason
-     */
     public function testException()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\ActionFailedException::class);
+        $this->expectExceptionMessage('InformationCollection action test failed with reason some reason');
         throw new ActionFailedException('test', 'some reason');
     }
 }

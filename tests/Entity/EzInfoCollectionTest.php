@@ -12,7 +12,7 @@ class EzInfoCollectionTest extends TestCase
      */
     protected $entity;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->entity = new EzInfoCollection();
         parent::setUp();

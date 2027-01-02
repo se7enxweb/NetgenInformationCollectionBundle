@@ -7,30 +7,24 @@ use PHPUnit\Framework\TestCase;
 
 class MissingEmailBlockExceptionTest extends TestCase
 {
-    /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\MissingEmailBlockException
-     * @expectedExceptionMessage Missing email block in AcmeBundle::email.html.twig template, currently there is none available.
-     */
     public function testExceptionWithNoBlocks()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\MissingEmailBlockException::class);
+        $this->expectExceptionMessage('Missing email block in AcmeBundle::email.html.twig template, currently there is none available.');
         throw new MissingEmailBlockException('AcmeBundle::email.html.twig', array());
     }
 
-    /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\MissingEmailBlockException
-     * @expectedExceptionMessage Missing email block in AcmeBundle::email.html.twig template, currently there is email available.
-     */
     public function testExceptionWithSingleBlock()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\MissingEmailBlockException::class);
+        $this->expectExceptionMessage('Missing email block in AcmeBundle::email.html.twig template, currently there is email available.');
         throw new MissingEmailBlockException('AcmeBundle::email.html.twig', array('email'));
     }
 
-    /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\MissingEmailBlockException
-     * @expectedExceptionMessage Missing email block in AcmeBundle::email.html.twig template, currently there are recipient, email available.
-     */
     public function testExceptionWithMultipleBlocks()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\MissingEmailBlockException::class);
+        $this->expectExceptionMessage('Missing email block in AcmeBundle::email.html.twig template, currently there are recipient, email available.');
         throw new MissingEmailBlockException('AcmeBundle::email.html.twig', array('recipient', 'email'));
     }
 }

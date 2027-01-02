@@ -18,7 +18,7 @@ class IntegerFieldHandlerTest extends TestCase
      */
     protected $handler;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->handler = new IntegerFieldHandler();
     }

@@ -5,6 +5,7 @@ namespace Netgen\Bundle\InformationCollectionBundle\Action;
 use Netgen\Bundle\InformationCollectionBundle\Event\InformationCollected;
 use Netgen\Bundle\InformationCollectionBundle\Exception\ActionFailedException;
 use Netgen\Bundle\InformationCollectionBundle\Exception\EmailNotSentException;
+use Netgen\Bundle\InformationCollectionBundle\Exception\MissingValueException;
 use Netgen\Bundle\InformationCollectionBundle\Factory\EmailDataFactoryInterface;
 use Netgen\Bundle\InformationCollectionBundle\Mailer\MailerInterface;
 
@@ -37,11 +38,13 @@ class EmailAction implements ActionInterface
      */
     public function act(InformationCollected $event)
     {
-        $emailData = $this->factory->build($event);
-
         try {
+            $emailData = $this->factory->build($event);
             $this->mailer->createAndSendMessage($emailData);
         } catch (EmailNotSentException $e) {
+            throw new ActionFailedException('email', $e->getMessage());
+        } catch (MissingValueException $e) {
+            // no recipient or sender anywhere: no mail, the registry logs it and the visitor's entry stays stored
             throw new ActionFailedException('email', $e->getMessage());
         }
     }

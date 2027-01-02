@@ -18,7 +18,7 @@ class CheckboxFieldHandlerTest extends TestCase
      */
     protected $handler;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->handler = new CheckboxFieldHandler();
     }
