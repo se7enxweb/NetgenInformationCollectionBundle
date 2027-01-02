@@ -35,9 +35,10 @@ trait InformationCollectionTrait
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $isValid = true;
-
             $handler->handle($form->getData(), $options, ['form' => $form]);
+
+            // An action adds an error when something of the visitor was lost, such as a file that could not be sent
+            $isValid = $form->isValid();
         }
 
         if ($view instanceof BaseView) {
