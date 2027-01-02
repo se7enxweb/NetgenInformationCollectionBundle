@@ -529,4 +529,74 @@ TEMPLATE;
         $this->assertEquals($this->config['default_variables']['sender'], $value->getSender());
         $this->assertEquals($this->config['default_variables']['subject'], $value->getSubject());
     }
+
+    public function testSubjectIsTheNameOfTheContentWhenNothingElseNamesOne()
+    {
+        $value = $this->buildWithoutSubject(' Contact us ');
+
+        $this->assertEquals('Contact us', $value->getSubject());
+        $this->assertEquals('recipient@example.com', $value->getRecipient());
+        $this->assertEquals('sender@example.com', $value->getSender());
+    }
+
+    public function testSubjectIsStillMissingWhenTheContentHasNoName()
+    {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\MissingValueException::class);
+        $this->expectExceptionMessage('There is no value for field subject specified.');
+
+        $this->buildWithoutSubject(null);
+    }
+
+    /**
+     * @param string|null $contentName
+     *
+     * @return \Netgen\Bundle\InformationCollectionBundle\Value\EmailData
+     */
+    private function buildWithoutSubject($contentName)
+    {
+        unset($this->config['default_variables']['subject']);
+        $this->configResolver->method('getParameter')->willReturn($this->config);
+
+        $twig = new Twig_Environment(new Twig_Loader_Array(array('index' => '{% block email %}body{% endblock %}')));
+        $this->twig->method('load')->willReturn(new Twig_TemplateWrapper($twig, $twig->loadTemplate('index')));
+
+        $content = new Content(array(
+            'internalFields' => array(
+                new Field(array(
+                    'value' => new TextLineValue(''),
+                    'languageCode' => 'eng_GB',
+                    'fieldDefIdentifier' => 'subject',
+                )),
+            ),
+            'versionInfo' => $this->versionInfo,
+        ));
+        $this->contentService->method('loadContent')->willReturn($content);
+        $this->fieldHelper->method('isFieldEmpty')->willReturn(true);
+
+        $translationHelper = $this->getMockBuilder(TranslationHelper::class)
+            ->disableOriginalConstructor()
+            ->setMethods(array('getTranslatedContentName'))
+            ->getMock();
+        $translationHelper->expects($this->once())
+            ->method('getTranslatedContentName')
+            ->with($content)
+            ->willReturn($contentName);
+
+        $factory = new EmailDataFactory(
+            $this->configResolver,
+            $translationHelper,
+            $this->fieldHelper,
+            $this->contentService,
+            $this->twig
+        );
+
+        $informationCollectionStruct = new InformationCollectionStruct();
+        $informationCollectionStruct->setCollectedFieldValue('my_value_1', new TextLineValue('My value 1'));
+
+        return $factory->build(new InformationCollected(new DataWrapper(
+            $informationCollectionStruct,
+            new ContentType(array('identifier' => 'test', 'fieldDefinitions' => array())),
+            new Location(array('id' => 12345, 'contentInfo' => new ContentInfo(array('id' => 123))))
+        )));
+    }
 }

@@ -74,6 +74,8 @@ If yes it allows you to some custom magic, like this:
 In case when none of the blocks exist in template, bundle will use values from content (fields sender, recipient and subject) 
 and in case when any of those is empty as last fallback values provided in configuration will be used instead.
 
+A form without any subject gets the name of its content as the subject of the mail.
+
 ### Crucial actions
 
 Any custom action can be marked as `Crucial` by implementing `CrucialActionInterface`.

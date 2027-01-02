@@ -145,6 +145,11 @@ class AutoResponderDataFactory extends EmailDataFactory
             return $this->config[ConfigurationConstants::DEFAULT_VARIABLES][ConfigurationConstants::EMAIL_SUBJECT];
         }
 
+        $name = $this->resolveContentName($data);
+        if ($name !== '') {
+            return $name;
+        }
+
         $message = Constants::FIELD_AUTO_RESPONDER_SUBJECT . "|" .ConfigurationConstants::EMAIL_SUBJECT;
         throw new MissingValueException($message);
     }
