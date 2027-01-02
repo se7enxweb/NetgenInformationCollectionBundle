@@ -47,8 +47,11 @@ class Mailer implements MailerInterface
         if ($data->hasAttachments()) {
             foreach ($data->getAttachments() as $attachment) {
                 $message->attach(
-                    \Swift_Attachment::fromPath($attachment->inputUri, $attachment->mimeType)
-                        ->setFilename($attachment->fileName)
+                    new \Swift_Attachment(
+                        $this->readFile($attachment->inputUri),
+                        $attachment->fileName,
+                        $attachment->mimeType
+                    )
                 );
             }
         }
@@ -56,5 +59,25 @@ class Mailer implements MailerInterface
         if (!$this->internalMailer->send($message)) {
             throw new EmailNotSentException('send', 'invalid mailer configuration?');
         }
+    }
+
+    /**
+     * Reads the file now: a mail that waits in a queue is sent after the upload is gone.
+     *
+     * @param string $path
+     *
+     * @return string
+     *
+     * @throws \Netgen\Bundle\InformationCollectionBundle\Exception\EmailNotSentException
+     */
+    private function readFile($path)
+    {
+        $content = is_file($path) && is_readable($path) ? file_get_contents($path) : false;
+
+        if ($content === false) {
+            throw new EmailNotSentException('attachment', 'the uploaded file cannot be read');
+        }
+
+        return $content;
     }
 }
