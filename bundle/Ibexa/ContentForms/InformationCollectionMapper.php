@@ -27,6 +27,8 @@ final class InformationCollectionMapper
                 $fieldsData[] = new FieldData([
                     'fieldDefinition' => $fieldDefinition,
                     'field' => $field,
+                    // An entry that cannot be read, such as letters in a field for a number, leaves the value as it is
+                    'value' => null,
                 ]);
             }
         }
