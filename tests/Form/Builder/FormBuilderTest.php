@@ -3,9 +3,11 @@
 namespace Netgen\Bundle\InformationCollectionBundle\Tests\FieldHandler;
 
 use eZ\Publish\API\Repository\Values\Content\ContentInfo;
+use eZ\Publish\Core\MVC\ConfigResolverInterface;
 use eZ\Publish\Core\Repository\ContentTypeService;
 use eZ\Publish\Core\Repository\Values\Content\Location;
 use eZ\Publish\Core\Repository\Values\ContentType\ContentType;
+use Netgen\Bundle\InformationCollectionBundle\Factory\LegacyDataFactoryInterface;
 use Netgen\Bundle\InformationCollectionBundle\Form\Builder\FormBuilder;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\FormBuilder as SymfonyFormBuilder;
@@ -20,26 +22,26 @@ class FormBuilderTest extends TestCase
     protected $formBuilder;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $formFactory;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $contentTypeService;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $router;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $innerFormBuilder;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->formFactory = $this->getMockBuilder(FormFactory::class)
             ->disableOriginalConstructor()
@@ -56,7 +58,19 @@ class FormBuilderTest extends TestCase
             ->setMethods(array('generate'))
             ->getMock();
 
-        $this->formBuilder = new FormBuilder($this->formFactory, $this->contentTypeService, $this->router, true);
+        $configResolver = $this->getMockBuilder(ConfigResolverInterface::class)->getMock();
+        $configResolver->method('getParameter')
+            ->with('information_collection.form.use_csrf', 'netgen')
+            ->willReturn(true);
+
+        $this->formBuilder = new FormBuilder(
+            $this->formFactory,
+            $this->contentTypeService,
+            $this->router,
+            $configResolver,
+            $this->getMockBuilder(LegacyDataFactoryInterface::class)->getMock()
+        );
+
         $this->innerFormBuilder = $this->getMockBuilder(SymfonyFormBuilder::class)
             ->disableOriginalConstructor()
             ->setMethods(array())

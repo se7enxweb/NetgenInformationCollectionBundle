@@ -10,17 +10,21 @@ class NetgenInformationCollectionExtensionTest extends AbstractExtensionTestCase
     public function testItSetsValidContainerParameters()
     {
         $this->container->setParameter('ezpublish.siteaccess.list', array());
+        $this->container->setParameter('kernel.bundles', array());
         $this->load();
+
+        $this->assertContainerBuilderHasParameter('netgen_information_collection.default.actions');
+        $this->assertContainerBuilderHasParameter('netgen_information_collection.default.action_config');
     }
 
-    protected function getContainerExtensions()
+    protected function getContainerExtensions(): array
     {
         return array(
             new NetgenInformationCollectionExtension(),
         );
     }
 
-    protected function getMinimalConfiguration()
+    protected function getMinimalConfiguration(): array
     {
         return array(
             'system' => array(

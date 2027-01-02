@@ -22,21 +22,21 @@ class EmailActionTest extends TestCase
     protected $action;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $factory;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $mailer;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $emailData;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->factory = $this->getMockBuilder(EmailDataFactory::class)
             ->disableOriginalConstructor()
@@ -75,12 +75,10 @@ class EmailActionTest extends TestCase
         $this->action->act($event);
     }
 
-    /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\ActionFailedException
-     * @expectedExceptionMessage Error occurred while trying to send email: test@example.com failed with error invalid email address
-     */
     public function testActWithException()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\ActionFailedException::class);
+        $this->expectExceptionMessage('Error occurred while trying to send email: test@example.com failed with error invalid email address');
         $informationCollectionStruct = new InformationCollectionStruct();
         $dataWrapper = new DataWrapper($informationCollectionStruct, null, null);
         $event = new InformationCollected($dataWrapper);

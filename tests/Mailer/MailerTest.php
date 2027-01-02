@@ -15,11 +15,11 @@ class MailerTest extends TestCase
     protected $mailer;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $swiftMailer;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->swiftMailer = $this->getMockBuilder(\Swift_Mailer::class)
             ->disableOriginalConstructor()
@@ -29,12 +29,10 @@ class MailerTest extends TestCase
         $this->mailer = new Mailer($this->swiftMailer);
     }
 
-    /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\EmailNotSentException
-     * @expectedExceptionMessage Error occurred while trying to send email: recipient failed with error Address in mailbox given [[][][]][]] does not comply with RFC 2822, 3.6.2.
-     */
     public function testCreateAndSendMessageWithWrongRecipient()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\EmailNotSentException::class);
+        $this->expectExceptionMessage('Error occurred while trying to send email: recipient failed with error Address in mailbox given [[][][]][]] does not comply with RFC 2822, 3.6.2.');
         $data = new EmailData('[][][]][]', 'sender@example.com', 'Test', 'Body');
 
         $this->swiftMailer->expects($this->never())
@@ -43,12 +41,10 @@ class MailerTest extends TestCase
         $this->mailer->createAndSendMessage($data);
     }
 
-    /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\EmailNotSentException
-     * @expectedExceptionMessage Error occurred while trying to send email: sender failed with error Address in mailbox given [[][][]][]] does not comply with RFC 2822, 3.6.2.
-     */
     public function testCreateAndSendMessageWithWrongSender()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\EmailNotSentException::class);
+        $this->expectExceptionMessage('Error occurred while trying to send email: sender failed with error Address in mailbox given [[][][]][]] does not comply with RFC 2822, 3.6.2.');
         $data = new EmailData('recipient@example.com', '[][][]][]', 'Test', 'Body');
 
         $this->swiftMailer->expects($this->never())
@@ -57,12 +53,10 @@ class MailerTest extends TestCase
         $this->mailer->createAndSendMessage($data);
     }
 
-    /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\EmailNotSentException
-     * @expectedExceptionMessage Error occurred while trying to send email: send failed with error invalid mailer configuration?
-     */
     public function testCreateAndSendMessageWithErrorFromInternalMailer()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\EmailNotSentException::class);
+        $this->expectExceptionMessage('Error occurred while trying to send email: send failed with error invalid mailer configuration?');
         $data = new EmailData('recipient@example.com', 'sender@example.com', 'Test', 'Body');
 
         $this->swiftMailer->expects($this->once())

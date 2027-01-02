@@ -24,7 +24,7 @@ class DateAndTimeFieldHandlerTest extends TestCase
      */
     protected $dt;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->handler = new DateAndTimeFieldHandler();
         $this->dt = new DateTime();

@@ -36,10 +36,10 @@
     },
     "require-dev": {
         "ezsystems/ezpublish-kernel": "~6.0|~7.0",
-        "phpunit/phpunit": "^5.7",
+        "phpunit/phpunit": "^9.6",
         "swiftmailer/swiftmailer": "^5.0|^6.0",
-        "matthiasnoback/symfony-config-test": "~2.0",
-        "matthiasnoback/symfony-dependency-injection-test": "~1.0",
+        "matthiasnoback/symfony-config-test": "^4.0",
+        "matthiasnoback/symfony-dependency-injection-test": "^4.0",
         "friendsofphp/php-cs-fixer": "~2.0"
     },
     "autoload": {

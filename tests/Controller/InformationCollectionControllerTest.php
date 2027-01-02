@@ -7,6 +7,7 @@ use eZ\Publish\Core\Repository\Values\Content\Location;
 use Netgen\Bundle\EzFormsBundle\Form\DataWrapper;
 use Netgen\Bundle\EzFormsBundle\Form\Payload\InformationCollectionStruct;
 use Netgen\Bundle\InformationCollectionBundle\API\Service\CaptchaService;
+use Netgen\Bundle\InformationCollectionBundle\API\Service\CaptchaValue;
 use Netgen\Bundle\InformationCollectionBundle\Controller\InformationCollectionController;
 use Netgen\Bundle\InformationCollectionBundle\Form\Builder\FormBuilder;
 use Netgen\Bundle\InformationCollectionBundle\Tests\ContentViewStub;
@@ -25,46 +26,46 @@ class InformationCollectionControllerTest extends TestCase
     protected $controller;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $dispatcher;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $builder;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $captcha;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $contentView;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $request;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $formBuilder;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $form;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $container;
 
-    public function setUp()
+    public function setUp(): void
     {
         if (!class_exists(ContentView::class)) {
             $this->markTestSkipped();
@@ -80,10 +81,14 @@ class InformationCollectionControllerTest extends TestCase
             ->setMethods(array('createFormForLocation'))
             ->getMock();
 
-        $this->builder = $this->getMockBuilder(CaptchaService::class)
+        $this->captcha = $this->getMockBuilder(CaptchaService::class)
             ->disableOriginalConstructor()
             ->setMethods(array('getCaptcha', 'getSiteKey', 'isEnabled'))
             ->getMock();
+
+        $captchaValue = $this->getMockBuilder(CaptchaValue::class)->getMock();
+        $captchaValue->method('isValid')->willReturn(true);
+        $this->captcha->method('getCaptcha')->willReturn($captchaValue);
 
         $this->dispatcher = $this->getMockBuilder(EventDispatcherInterface::class)
             ->disableOriginalConstructor()
@@ -125,15 +130,16 @@ class InformationCollectionControllerTest extends TestCase
     {
         $location = new Location();
 
-        $this->container->expects($this->exactly(2))
+        $this->container->expects($this->exactly(3))
             ->method('get')
             ->with($this->logicalOr(
                 $this->equalTo('netgen_information_collection.form.builder'),
+                $this->equalTo('netgen_information_collection.factory.captcha'),
                 $this->equalTo('event_dispatcher')
             ))
             ->will($this->returnCallback(array($this, 'getService')));
 
-        $this->contentView->expects($this->once())
+        $this->contentView->expects($this->exactly(2))
             ->method('getLocation')
             ->willReturn($location);
 
@@ -178,12 +184,15 @@ class InformationCollectionControllerTest extends TestCase
     {
         $location = new Location();
 
-        $this->container->expects($this->once())
+        $this->container->expects($this->exactly(2))
             ->method('get')
-            ->with('netgen_information_collection.form.builder')
-            ->willReturn($this->builder);
+            ->with($this->logicalOr(
+                $this->equalTo('netgen_information_collection.form.builder'),
+                $this->equalTo('netgen_information_collection.factory.captcha')
+            ))
+            ->will($this->returnCallback(array($this, 'getService')));
 
-        $this->contentView->expects($this->once())
+        $this->contentView->expects($this->exactly(2))
             ->method('getLocation')
             ->willReturn($location);
 
@@ -199,6 +208,10 @@ class InformationCollectionControllerTest extends TestCase
         $this->form->expects($this->once())
             ->method('handleRequest')
             ->with($this->request);
+
+        $this->form->expects($this->once())
+            ->method('isSubmitted')
+            ->willReturn(true);
 
         $this->form->expects($this->once())
             ->method('isValid')
@@ -220,12 +233,10 @@ class InformationCollectionControllerTest extends TestCase
         $this->controller->displayAndHandle($this->contentView, $this->request);
     }
 
-    /**
-     * @expectedException \BadMethodCallException
-     * @expectedExceptionMessage eZ view needs to implement LocationValueView interface
-     */
     public function testIfLocationValueViewIsNotProvidedThrowBadMethodCallException()
     {
+        $this->expectException(\BadMethodCallException::class);
+        $this->expectExceptionMessage('eZ view needs to implement LocationValueView interface');
         $this->container->expects($this->never())
             ->method('get')
             ->with('netgen_information_collection.form.builder')

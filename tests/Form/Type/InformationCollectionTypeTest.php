@@ -43,12 +43,10 @@ class InformationCollectionTypeTest extends TestCase
         $this->assertEquals('netgen_information_collection', $infoCollectionType->getName());
     }
 
-    /**
-     * @expectedException \RuntimeException
-     * @expectedExceptionMessage Data must be an instance of Netgen\EzFormsBundle\Form\DataWrapper
-     */
     public function testBuildFormWithoutDataWrapperMustThrowException()
     {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Data must be an instance of Netgen\\EzFormsBundle\\Form\\DataWrapper');
         $handlerRegistry = $this->getMockBuilder(FieldTypeHandlerRegistry::class)
             ->disableOriginalConstructor()
             ->setMethods(array())
@@ -67,12 +65,10 @@ class InformationCollectionTypeTest extends TestCase
         $infoCollectionType->buildForm($formBuilder, $options);
     }
 
-    /**
-     * @expectedException \RuntimeException
-     * @expectedExceptionMessage Data payload must be an instance of Netgen\Bundle\InformationCollectionBundle\Form\Payload\InformationCollectionStruct
-     */
     public function testBuildFormDataWrapperPayloadMustBeInformationCollectionStruct()
     {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Data payload must be an instance of Netgen\\Bundle\\InformationCollectionBundle\\Form\\Payload\\InformationCollectionStruct');
         $handlerRegistry = $this->getMockBuilder(FieldTypeHandlerRegistry::class)
             ->disableOriginalConstructor()
             ->setMethods(array())
@@ -91,12 +87,10 @@ class InformationCollectionTypeTest extends TestCase
         $infoCollectionType->buildForm($formBuilder, $options);
     }
 
-    /**
-     * @expectedException \RuntimeException
-     * @expectedExceptionMessage Data definition must be an instance of eZ\Publish\API\Repository\Values\ContentType\ContentType
-     */
     public function testBuildFormDataWrapperDefinitionMustBeContentType()
     {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Data definition must be an instance of eZ\\Publish\\API\\Repository\\Values\\ContentType\\ContentType');
         $handlerRegistry = $this->getMockBuilder(FieldTypeHandlerRegistry::class)
             ->disableOriginalConstructor()
             ->setMethods(array())
@@ -214,8 +208,8 @@ class InformationCollectionTypeTest extends TestCase
             ->getMock();
 
         $handlerRegistry->expects($this->once())
-            ->willReturn($fieldTypeHandler)
-            ->method('get');
+            ->method('get')
+            ->willReturn($fieldTypeHandler);
 
         $dataMapper = $this->getMockForAbstractClass(DataMapperInterface::class);
 
@@ -266,8 +260,8 @@ class InformationCollectionTypeTest extends TestCase
             ->getMock();
 
         $handlerRegistry->expects($this->once())
-            ->willReturn($fieldTypeHandler)
-            ->method('get');
+            ->method('get')
+            ->willReturn($fieldTypeHandler);
 
         $dataMapper = $this->getMockForAbstractClass(DataMapperInterface::class);
 

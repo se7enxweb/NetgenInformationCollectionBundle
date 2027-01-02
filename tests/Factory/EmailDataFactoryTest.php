@@ -37,17 +37,17 @@ class EmailDataFactoryTest extends TestCase
     protected $config;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $translationHelper;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $fieldHelper;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $contentService;
 
@@ -57,12 +57,12 @@ class EmailDataFactoryTest extends TestCase
     protected $contentType;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $twig;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $templateWrapper;
 
@@ -77,11 +77,11 @@ class EmailDataFactoryTest extends TestCase
     protected $versionInfo;
 
     /**
-     * @var \PHPUnit_Framework_MockObject_MockObject
+     * @var \PHPUnit\Framework\MockObject\MockObject
      */
     protected $configResolver;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->config = array(
             'templates' => array(
@@ -193,20 +193,15 @@ class EmailDataFactoryTest extends TestCase
             ->withAnyParameters()
             ->willReturn(false);
 
-        $this->translationHelper->expects($this->at(0))
+        $this->translationHelper->expects($this->exactly(3))
             ->method('getTranslatedField')
-            ->with($content, 'recipient')
-            ->willReturn($recipientField);
+            ->willReturnCallback(function ($from, $name) use ($content, $recipientField, $senderField, $subjectField) {
+                $this->assertSame($content, $from);
+                $fields = array('recipient' => $recipientField, 'sender' => $senderField, 'subject' => $subjectField);
+                $this->assertArrayHasKey($name, $fields);
 
-        $this->translationHelper->expects($this->at(1))
-            ->method('getTranslatedField')
-            ->with($content, 'sender')
-            ->willReturn($senderField);
-
-        $this->translationHelper->expects($this->at(2))
-            ->method('getTranslatedField')
-            ->with($content, 'subject')
-            ->willReturn($subjectField);
+                return $fields[$name];
+            });
 
         $this->contentService->expects($this->once())
             ->method('loadContent')
@@ -341,12 +336,10 @@ TEMPLATE;
         $this->assertEquals('My email body', $value->getBody());
     }
 
-    /**
-     * @expectedException \Netgen\Bundle\InformationCollectionBundle\Exception\MissingEmailBlockException
-     * @expectedExceptionMessage Missing email block in index template, currently there is foo available.
-     */
     public function testBuildingWithNoEmailBlockInTemplate()
     {
+        $this->expectException(\Netgen\Bundle\InformationCollectionBundle\Exception\MissingEmailBlockException::class);
+        $this->expectExceptionMessage('Missing email block in index template, currently there is foo available.');
         $twig = new Twig_Environment(
             new Twig_Loader_Array(
                 array(

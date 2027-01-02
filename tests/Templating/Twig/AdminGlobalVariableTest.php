@@ -9,11 +9,11 @@ use PHPUnit\Framework\TestCase;
 class AdminGlobalVariableTest extends TestCase
 {
     /**
-     * @var \PHPUnit_Framework_MockObject_MockBuilder
+     * @var \PHPUnit\Framework\MockObject\MockBuilder
      */
     protected $configResolver;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->configResolver = $this->createMock(ConfigResolverInterface::class);
     }
