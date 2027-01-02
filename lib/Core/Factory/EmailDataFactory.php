@@ -9,7 +9,6 @@ use Netgen\InformationCollection\API\Factory\EmailContentFactoryInterface;
 use Netgen\InformationCollection\Core\Action\EmailAction;
 use function array_key_exists;
 use eZ\Publish\API\Repository\Values\Content\Field;
-use eZ\Publish\Core\FieldType\BinaryFile\Value as BinaryFile;
 use eZ\Publish\Core\Helper\FieldHelper;
 use eZ\Publish\Core\Helper\TranslationHelper;
 use Netgen\InformationCollection\API\Value\DataTransfer\EmailContent;
@@ -25,9 +24,14 @@ use Twig\Environment;
 class EmailDataFactory implements EmailContentFactoryInterface
 {
     /**
-     * @var array
+     * @var \eZ\Publish\Core\MVC\ConfigResolverInterface
      */
     protected $configResolver;
+
+    /**
+     * @var array
+     */
+    protected $config;
 
     /**
      * @var \eZ\Publish\Core\Helper\TranslationHelper
@@ -246,7 +250,7 @@ class EmailDataFactory implements EmailContentFactoryInterface
      * @param string $contentTypeIdentifier
      * @param array $collectedFields
      *
-     * @return BinaryFile[]
+     * @return \eZ\Publish\Core\FieldType\Value[]
      */
     protected function resolveAttachments(string $contentTypeIdentifier, array $collectedFields)
     {
@@ -257,7 +261,7 @@ class EmailDataFactory implements EmailContentFactoryInterface
         if (array_key_exists($contentTypeIdentifier, $this->config[ConfigurationConstants::ATTACHMENTS][ConfigurationConstants::CONTENT_TYPES])) {
             $send = $this->config[ConfigurationConstants::ATTACHMENTS][ConfigurationConstants::CONTENT_TYPES][$contentTypeIdentifier];
         } else {
-            $send = $this->config[ConfigurationConstants::ATTACHMENTS][ConfigurationConstants::SETTINGS_DEFAULT];
+            $send = $this->config[ConfigurationConstants::ATTACHMENTS]['enabled'] ?? true;
         }
 
         if (!$send) {
@@ -268,19 +272,12 @@ class EmailDataFactory implements EmailContentFactoryInterface
     }
 
     /**
-     * @param array $collectedFields
+     * @param \EzSystems\EzPlatformContentForms\Data\Content\FieldData[] $collectedFields
      *
-     * @return BinaryFile[]
+     * @return \eZ\Publish\Core\FieldType\Value[] the files the visitor has uploaded
      */
     protected function getBinaryFileFields(array $collectedFields)
     {
-        $filtered = [];
-        foreach ($collectedFields as $identifier => $value) {
-            if ($value instanceof BinaryFile) {
-                $filtered[] = $value;
-            }
-        }
-
-        return empty($filtered) ? [] : $filtered;
+        return UploadedFiles::inFields($collectedFields);
     }
 }

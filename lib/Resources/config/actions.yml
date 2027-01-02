@@ -26,6 +26,7 @@ services:
         arguments:
             - '@netgen_information_collection.mailer'
             - '@netgen_information_collection.factory.email_data'
+            - '@?translator'
         tags:
             - { name: netgen_information_collection.action }
 

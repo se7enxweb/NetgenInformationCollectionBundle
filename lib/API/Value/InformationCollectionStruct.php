@@ -31,7 +31,7 @@ final class InformationCollectionStruct extends ValueObject
     /**
      * @var \EzSystems\RepositoryForms\Data\Content\FieldData[]
      */
-    protected $fields;
+    protected $fields = [];
 
     /**
      * @var \eZ\Publish\API\Repository\Values\Content\Location
