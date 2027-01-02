@@ -326,4 +326,54 @@ class AutoResponderDataFactoryTest extends TestCase
         $this->assertEquals('subject from template', $value->getSubject());
         $this->assertEquals('email body', $value->getBody());
     }
+
+    public function testSubjectIsTheNameOfTheContentWhenNothingElseNamesOne()
+    {
+        unset($this->config['default_variables']['subject']);
+        $this->configResolver->method('getParameter')->willReturn($this->config);
+
+        $twig = new Twig_Environment(new Twig_Loader_Array(array('index' => '{% block email %}body{% endblock %}')));
+        $this->twig->method('load')->willReturn(new Twig_TemplateWrapper($twig, $twig->loadTemplate('index')));
+
+        $content = new Content(array(
+            'internalFields' => array(
+                new Field(array(
+                    'value' => new TextLineValue('Contact us'),
+                    'languageCode' => 'eng_GB',
+                    'fieldDefIdentifier' => 'title',
+                )),
+            ),
+            'versionInfo' => $this->versionInfo,
+        ));
+        $this->contentService->method('loadContent')->willReturn($content);
+
+        $translationHelper = $this->getMockBuilder(TranslationHelper::class)
+            ->disableOriginalConstructor()
+            ->setMethods(array('getTranslatedContentName'))
+            ->getMock();
+        $translationHelper->expects($this->once())
+            ->method('getTranslatedContentName')
+            ->with($content)
+            ->willReturn('Contact us');
+
+        $factory = new AutoResponderDataFactory(
+            $this->configResolver,
+            $translationHelper,
+            $this->fieldHelper,
+            $this->contentService,
+            $this->twig
+        );
+
+        $informationCollectionStruct = new InformationCollectionStruct();
+        $informationCollectionStruct->setCollectedFieldValue('email', new EmailValue('test@example.com'));
+
+        $value = $factory->build(new InformationCollected(new DataWrapper(
+            $informationCollectionStruct,
+            new ContentType(array('identifier' => 'test', 'fieldDefinitions' => array())),
+            new Location(array('id' => 12345, 'contentInfo' => new ContentInfo(array('id' => 123))))
+        )));
+
+        $this->assertEquals('Contact us', $value->getSubject());
+        $this->assertEquals('test@example.com', $value->getRecipient());
+    }
 }

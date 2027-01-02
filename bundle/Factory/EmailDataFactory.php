@@ -147,7 +147,23 @@ class EmailDataFactory implements EmailDataFactoryInterface
             return $this->config[ConfigurationConstants::DEFAULT_VARIABLES][$field];
         }
 
+        if ($field === Constants::FIELD_SUBJECT && ($name = $this->resolveContentName($data)) !== '') {
+            return $name;
+        }
+
         throw new MissingValueException($field);
+    }
+
+    /**
+     * Returns the translated name of the content, the subject of a mail when nothing else names one.
+     *
+     * @param TemplateData $data
+     *
+     * @return string
+     */
+    protected function resolveContentName(TemplateData $data)
+    {
+        return trim((string) $this->translationHelper->getTranslatedContentName($data->getContent()));
     }
 
     /**
